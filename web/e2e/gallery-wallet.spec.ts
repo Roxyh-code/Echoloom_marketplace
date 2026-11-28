@@ -103,19 +103,43 @@ test.describe("Product gallery: wallet and creator economy", () => {
   });
 
   test("buyer reaches the story allowance and verifies a separate wallet", async ({ page }) => {
+    // Two independent monetized creators, then a third account as the buyer.
+    for (const name of ["Rin", "Tao"]) {
+      await galleryAccount(page, "gallery_" + name.toLowerCase());
+      const id = await createCharacter(page, name);
+      const recipient = testWallet();
+      const challenge = await page.request.post(backend + "/api/payments/creator/wallet/challenge", {
+        data: { wallet: recipient.address },
+      });
+      expect(challenge.ok()).toBeTruthy();
+      const { challenge_id, message } = await challenge.json();
+      const proof = await page.request.post(backend + "/api/payments/creator/wallet/verify", {
+        data: { challenge_id, signature_b64: Buffer.from(recipient.sign(Array.from(Buffer.from(message, "utf8")))).toString("base64") },
+      });
+      expect(proof.ok()).toBeTruthy();
+      expect((await proof.json()).ready).toBe(true);
+      const listing = await page.request.post(backend + "/api/marketplace/listings", {
+        data: { character_id: id, name, short_description: name + " is a traveler with a forgotten promise.",
+          tags: ["Mystery"], public_personality: ["Determined"], rights_basis: "original",
+          rights_confirmed: true, enable_earnings: true },
+      });
+      expect(listing.ok()).toBeTruthy();
+      expect((await listing.json()).monetization_enabled).toBe(true);
+      expect((await page.request.post(backend + "/api/account/logout")).ok()).toBeTruthy();
+    }
     await galleryAccount(page, "gallery_reader");
-    const ids = [];
-    for (const name of ["Rin", "Tao"]) ids.push(await createCharacter(page, name));
     const wallet = testWallet();
     await installWallet(page, wallet);
     await page.request.post(backend + "/__test/long-story/true");
-    const created = await page.request.post(backend + "/api/rehearsal/scenes", {
-      data: { operation_id: crypto.randomUUID(), character_ids: ids,
-        setup: { premise: "Two travelers meet at the station during a winter storm." } },
-    });
-    expect(created.status()).toBe(201);
-    const sid = (await created.json()).id;
-    await page.goto("/rehearsal?view=setup&scene=" + sid);
+    await page.goto("/marketplace");
+    for (const name of ["Rin", "Tao"]) {
+      await page.getByRole("button", { name: "Select " + name + " for your cast" }).click();
+    }
+    await page.getByRole("button", { name: /Set the scene/ }).click();
+    await expect(page).toHaveURL(/\/rehearsal\?view=setup&scene=/);
+    const sid = new URL(page.url()).searchParams.get("scene")!;
+    await page.getByLabel("What situation are they in?", { exact: false })
+      .fill("Two travelers meet at the station during a winter storm.");
     await page.getByRole("button", { name: /Start rehearsal/ }).click();
     await readCurrentSegment(page);
     await expect(page.getByRole("status", { name: "Story access" })).toContainText("Story allowance reached");

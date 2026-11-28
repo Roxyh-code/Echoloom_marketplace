@@ -1,3 +1,4 @@
+import { galleryCapture, galleryAccount, galleryShot } from "./gallery-capture";
 import { test, expect } from "@playwright/test";
 test.beforeEach(async ({ request }) => {
   await request.post("http://127.0.0.1:8001/__test/reset");
@@ -211,6 +212,7 @@ test("voice-enabled creation keeps portrait and voice selection in one creation 
       await route.fulfill({json:{enabled:true,preview_synthesis:true,voice:selectedVoice,profile_version:1}});
     }
   });
+  if (galleryCapture) await galleryAccount(page);
   await page.goto("/characters/new");
   await page.getByLabel("Describe your character").fill("A reserved astronomer with a quiet voice.");
   await page.getByRole("button",{name:/^Create character/}).last().click();
@@ -219,7 +221,7 @@ test("voice-enabled creation keeps portrait and voice selection in one creation 
   await expect(page.getByLabel("Shared dialogue sample")).toContainText("The stars have not forgotten us.");
   await page.getByRole("region",{name:"Voice identity"}).evaluate(el=>el.scrollIntoView({block:"start"}));
   await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:"test-results/editorial-voice-selection.png",fullPage:false});
+  if (galleryCapture) await galleryShot(page, "voice-selection"); else await page.screenshot({path:"test-results/editorial-voice-selection.png",fullPage:false});
   const candidate=page.getByRole("button",{name:/ALTERNATIVE Voice b/});
   await candidate.click();
   await expect(candidate).toHaveAttribute("aria-pressed","true");
@@ -228,6 +230,7 @@ test("voice-enabled creation keeps portrait and voice selection in one creation 
   expect(bounds?.width).toBeCloseTo(bounds?.height||0,0);
   await page.getByRole("button",{name:"Confirm voice"}).click();
   await expect(page.getByText("Saved voice")).toBeVisible();
+  if (galleryCapture) await galleryShot(page, "voice-confirmed");
   await page.getByRole("button",{name:"Finish character creation"}).click();
   await expect(page).not.toHaveURL(/create=1/);
   await expect(page.getByRole("button",{name:/Rehearse with Evelyn/})).toBeVisible();

@@ -194,3 +194,10 @@
 @media (prefers-reduced-motion: reduce) {
   .canvas *, .canvas *::before, .canvas *::after { transition: none !important; }
 }
+
+.managePanel { display: flex; flex-direction: column; margin: 24px 0 12px; }
+.managePanel h2 { font-family: var(--el-display, inherit); color: var(--el-text, #eee); font-size: 21px; margin: 0 0 8px; }
+.walletAddress { color: var(--el-muted, #aaa); overflow-wrap: anywhere; margin: 0 0 12px; }
+.manageLink, .switchMode { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--el-line, #3c344b); background: transparent; color: var(--el-glow, #c8b3ff); font: inherit; text-decoration: none; cursor: pointer; }
+.switchMode { margin-top: 20px; justify-content: center; width: 100%; }
+.manageLink:focus-visible, .switchMode:focus-visible { outline: 2px solid var(--el-glow, #c8b3ff); outline-offset: 3px; }

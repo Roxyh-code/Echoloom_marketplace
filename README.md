@@ -18,84 +18,97 @@
 <!-- product-gallery:start -->
 ## Product gallery
 
-Explore the actual mobile-first application, from creating a character to directing and monetizing stories.
+From discovery to a published character, a directed story and the creator economy.
 
-### Discover & create
+### 01 · Discover & account
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/screenshots/editorial-marketplace.png"><img src="docs/assets/screenshots/editorial-marketplace.png" alt="Discover" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-character-library.png"><img src="docs/assets/screenshots/editorial-character-library.png" alt="Character library" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-research-create.png"><img src="docs/assets/screenshots/editorial-research-create.png" alt="Research-enabled creation" width="210" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-marketplace.png"><img src="docs/assets/screenshots/editorial-marketplace.png" alt="Discover published characters" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-account.png"><img src="docs/assets/screenshots/editorial-account.png" alt="Manage your account" width="240" /></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Discover</b></td>
-    <td align="center"><b>Character library</b></td>
-    <td align="center"><b>Research-enabled creation</b></td>
+    <td align="center"><b>Discover published characters</b></td>
+    <td align="center"><b>Manage your account</b></td>
   </tr>
 </table>
 
-### Build a character identity
+### 02 · Create a character
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/screenshots/editorial-character-detail.png"><img src="docs/assets/screenshots/editorial-character-detail.png" alt="Character profile" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-research-update.png"><img src="docs/assets/screenshots/editorial-research-update.png" alt="Research update" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-voice-selection.png"><img src="docs/assets/screenshots/editorial-voice-selection.png" alt="Voice selection &amp; audition" width="210" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-research-create.png"><img src="docs/assets/screenshots/editorial-research-create.png" alt="Describe your character" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-character-detail.png"><img src="docs/assets/screenshots/editorial-character-detail.png" alt="Profile &amp; portrait" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-character-library.png"><img src="docs/assets/screenshots/editorial-character-library.png" alt="Your character library" width="240" /></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Character profile</b></td>
-    <td align="center"><b>Research update</b></td>
-    <td align="center"><b>Voice selection &amp; audition</b></td>
+    <td align="center"><b>Describe your character</b></td>
+    <td align="center"><b>Profile &amp; portrait</b></td>
+    <td align="center"><b>Your character library</b></td>
   </tr>
 </table>
 
-### Cast & direct a scene
+### 03 · Enrich the character
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/screenshots/editorial-public-listing.png"><img src="docs/assets/screenshots/editorial-public-listing.png" alt="Public character" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-cast.png"><img src="docs/assets/screenshots/editorial-cast.png" alt="Choose a cast" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-story-setup.png"><img src="docs/assets/screenshots/editorial-story-setup.png" alt="Scene setup" width="210" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-research-update.png"><img src="docs/assets/screenshots/editorial-research-update.png" alt="Review background research" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-voice-selection.png"><img src="docs/assets/screenshots/editorial-voice-selection.png" alt="Choose a voice" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-voice-confirmed.png"><img src="docs/assets/screenshots/editorial-voice-confirmed.png" alt="Confirm voice identity" width="240" /></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Public character</b></td>
-    <td align="center"><b>Choose a cast</b></td>
-    <td align="center"><b>Scene setup</b></td>
+    <td align="center"><b>Review background research</b></td>
+    <td align="center"><b>Choose a voice</b></td>
+    <td align="center"><b>Confirm voice identity</b></td>
   </tr>
 </table>
 
-### Read, listen & revise
+### 04 · Publish & cast
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/screenshots/editorial-voiced-reader.png"><img src="docs/assets/screenshots/editorial-voiced-reader.png" alt="Inline voice playback" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-story-intervention.png"><img src="docs/assets/screenshots/editorial-story-intervention.png" alt="Story direction" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-story-review.png"><img src="docs/assets/screenshots/editorial-story-review.png" alt="Story review" width="210" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-listing-management.png"><img src="docs/assets/screenshots/editorial-listing-management.png" alt="Manage public listing" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-public-listing.png"><img src="docs/assets/screenshots/editorial-public-listing.png" alt="Published character" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-cast.png"><img src="docs/assets/screenshots/editorial-cast.png" alt="Cast two characters" width="240" /></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Inline voice playback</b></td>
-    <td align="center"><b>Story direction</b></td>
-    <td align="center"><b>Story review</b></td>
+    <td align="center"><b>Manage public listing</b></td>
+    <td align="center"><b>Published character</b></td>
+    <td align="center"><b>Cast two characters</b></td>
   </tr>
 </table>
 
-### Creator economy
+### 05 · Direct a story
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/screenshots/editorial-listing-management.png"><img src="docs/assets/screenshots/editorial-listing-management.png" alt="Manage listing" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-story-unlock.png"><img src="docs/assets/screenshots/editorial-story-unlock.png" alt="Story unlock" width="210" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-creator-earnings.png"><img src="docs/assets/screenshots/editorial-creator-earnings.png" alt="Creator earnings" width="210" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-setup.png"><img src="docs/assets/screenshots/editorial-story-setup.png" alt="Set the scene" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-voiced-reader.png"><img src="docs/assets/screenshots/editorial-voiced-reader.png" alt="Read with voice controls" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-directions.png"><img src="docs/assets/screenshots/editorial-story-directions.png" alt="Explore other directions" width="240" /></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Manage listing</b></td>
-    <td align="center"><b>Story unlock</b></td>
+    <td align="center"><b>Set the scene</b></td>
+    <td align="center"><b>Read with voice controls</b></td>
+    <td align="center"><b>Explore other directions</b></td>
+  </tr>
+</table>
+
+### 06 · Save & unlock
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-review.png"><img src="docs/assets/screenshots/editorial-story-review.png" alt="Review and save" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-unlock.png"><img src="docs/assets/screenshots/editorial-story-unlock.png" alt="Unlock more sentences" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-creator-earnings.png"><img src="docs/assets/screenshots/editorial-creator-earnings.png" alt="Creator earnings" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Review and save</b></td>
+    <td align="center"><b>Unlock more sentences</b></td>
     <td align="center"><b>Creator earnings</b></td>
   </tr>
 </table>
 
-<p><small>Actual Playwright screenshots of the running application using deterministic test fixtures. Research and voice screens use mocked provider responses; creator earnings shows a zero-income account and checkout is disabled. These images are not evidence of live Firecrawl research, ElevenLabs synthesis, or Solana settlement. <a href="https://github.com/Roxyh-code/Echoloom_marketplace/actions/runs/46099994689">Capture run</a>.</small></p>
+<p><small>Actual browser captures of the mobile application in an isolated test environment. Screens illustrate representative steps across test scenarios; AI profiles, portrait illustrations, research sources and voice responses are deterministic fixtures, not live provider results. Checkout remains disabled in this environment; earnings are not fabricated. <a href="docs/PRODUCT_GALLERY.md">Capture and live-provider verification guide</a>.</small></p>
 <!-- product-gallery:end -->
 
 > **Project status:** Local hackathon prototype. Character creation, autonomous web research, persistent voice selection, on-demand story audio, publishing, interactive rehearsal, wallet verification, signed checkout and earnings reporting are implemented. Standard CI passed for the research and voice integrations. Live provider acceptance, full local-validator execution and live Devnet settlement remain separate checks. Research, voice synthesis and payments are opt-in server features.
@@ -139,30 +152,12 @@ flowchart LR
     J --> K["Creator earnings"]
 ```
 
-### A glimpse of the character shelf
-
-<table>
-  <tr>
-    <td align="center"><img src="web/public/portraits/mira.webp" alt="Mira, demo character portrait" width="156" /></td>
-    <td align="center"><img src="web/public/portraits/leo.webp" alt="Leo, demo character portrait" width="156" /></td>
-    <td align="center"><img src="web/public/portraits/red-horn.webp" alt="Vesper, concept character artwork" width="156" /></td>
-    <td align="center"><img src="web/public/portraits/red-boy.webp" alt="Ren, concept character artwork" width="156" /></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Mira</b></td>
-    <td align="center"><b>Leo</b></td>
-    <td align="center"><b>Vesper</b></td>
-    <td align="center"><b>Ren</b></td>
-  </tr>
-</table>
-
-<p><small>These are existing <strong>development-only placeholder illustrations</strong>, not evidence of public listing ownership or commercially cleared art. Some preview cards cannot be cast. Original licenses have not been verified; see <a href="docs/SAMPLE_ART_ASSETS.md">sample-art provenance and restrictions</a>.</small></p>
-
 ## What you can build today
 
 | Experience | Current implementation |
 | --- | --- |
 | **Discover** | Browse published characters, search and filter the character catalog, and open public or private character details. |
+| **Account management** | Sign in, create an additional local account when enabled, switch users, view the creator payout wallet and open the character or story library. |
 | **Character Studio** | Create an AI-assisted character profile, generate a portrait, edit/refine the profile and manage portrait versions. The profile can appear while the initial portrait finishes asynchronously. |
 | **Intelligent Character Research** | Firecrawl Search + Scrape and Agent discover public fictional-character lore from a short description. The initial profile is usable first; research produces a reviewable update with source references. |
 | **Character Voice Identity** | Three candidates from an approved ElevenLabs voice catalog, matched to the profile; audition an original dialogue line and confirm a persistent voice. |

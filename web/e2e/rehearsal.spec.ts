@@ -1,3 +1,4 @@
+import { galleryCapture, galleryShot } from "./gallery-capture";
 import { test, expect } from "@playwright/test";
 import { readCurrentSegment } from "./rehearsal-reader";
 test.beforeEach(async ({ request }) => {
@@ -20,7 +21,7 @@ test("English mobile rehearsal → takeover → event → branch → save result
     fullPage: true,
   });
   await page.locator(".rh-example").click();
-  await page.screenshot({ path: "test-results/editorial-story-setup.png", fullPage: true });
+  if (!galleryCapture) await page.screenshot({ path: "test-results/editorial-story-setup.png", fullPage: true });
   await page.getByRole("button", { name: /Start rehearsal/ }).click();
   await readCurrentSegment(page);
   await expect(
@@ -63,7 +64,7 @@ test("English mobile rehearsal → takeover → event → branch → save result
   await expect(
     panel.getByRole("heading", { name: "A partial confession" }),
   ).toBeVisible();
-  await page.screenshot({ path: "test-results/editorial-story-directions.png", fullPage: true });
+  if (galleryCapture) await galleryShot(page, "story-directions"); else await page.screenshot({ path: "test-results/editorial-story-directions.png", fullPage: true });
   await page.screenshot({
     path: "test-results/rehearsal-directions.png",
     fullPage: true,
@@ -105,7 +106,7 @@ test("English mobile rehearsal → takeover → event → branch → save result
   await expect(
     page.getByRole("heading", { name: /A scene worth/ }),
   ).toBeVisible();
-  await page.screenshot({ path: "test-results/editorial-story-review.png", fullPage: true });
+  if (galleryCapture) await galleryShot(page, "story-review"); else await page.screenshot({ path: "test-results/editorial-story-review.png", fullPage: true });
   await page.getByRole("button", { name: /Save this scene/ }).click();
   await expect(
     page.getByText("Saved as this scene’s result", { exact: false }).first(),
@@ -366,7 +367,7 @@ test("inline audio controls request only the selected revealed passage", async (
   await expect(narrationButton).toBeVisible();
   await dialogue.scrollIntoViewIfNeeded();
   await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:"test-results/editorial-voiced-reader.png",fullPage:false});
+  if (galleryCapture) await galleryShot(page, "voiced-reader"); else await page.screenshot({path:"test-results/editorial-voiced-reader.png",fullPage:false});
   await expect(page.getByRole("button",{name:/Listen to story/})).toHaveCount(0);
   expect(requests).toHaveLength(0);
   const blockId=await dialogueButton.getAttribute("data-audio-block");

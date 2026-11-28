@@ -73,6 +73,23 @@ class ShowcaseImages(FakeImages):
         return output.getvalue()
 
 
+class GalleryImages(FakeImages):
+    """Existing illustrative fixture art, not a live image model result."""
+    def render(self, prompt, source=None):
+        self.sources.append(source)
+        if self.fail:
+            # Preserve the failure behavior of the normal regression provider.
+            self.sources.pop()
+            return super().render(prompt, source)
+        import hashlib
+        choice = hashlib.sha256(str(prompt).encode()).digest()[0] % 2
+        filename = ("mira.webp", "leo.webp")[choice]
+        image = Image.open(Path("web/public/portraits") / filename).convert("RGB")
+        output = BytesIO()
+        image.resize((400, 600)).save(output, format="PNG")
+        return output.getvalue()
+
+
 if __name__ == "__main__":
     if os.environ.get("ECHOLOOM_TEST_SERVER") != "1":
         raise SystemExit("Test server only: invoke through npm run test:e2e.")
@@ -94,7 +111,7 @@ if __name__ == "__main__":
         app = create_app(
             settings,
             ShowcaseText() if demo_mode else BrowserText(),
-            ShowcaseImages() if demo_mode else FakeImages(),
+            ShowcaseImages() if demo_mode else GalleryImages() if os.environ.get("ECHOLOOM_GALLERY_CAPTURE") == "1" else FakeImages(),
             engine,
         )
         # Delay image output on demand to prove character profiles return

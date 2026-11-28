@@ -357,3 +357,6 @@
   .em-detail-actions { gap: 9px; }
   .em-detail-actions .em-detail-button { min-height: 58px; padding: 10px; font-size: 11px; gap: 5px; }
 }
+
+.em-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.em-header-actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

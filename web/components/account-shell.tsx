@@ -163,6 +163,7 @@ function isPrivateRoute(pathname: string | null): boolean {
   // consistent Discover UX, but still requires owner authentication.
   if (pathname.startsWith("/marketplace/private/")) return true;
   return !(
+    pathname === "/account" ||
     pathname === "/" ||
     pathname === "/marketplace" ||
     pathname.startsWith("/marketplace/")
@@ -265,4 +266,68 @@ export function AccountShell({
       {children}
     </>
   );
+}
+
+/** Public account hub: the server remains responsible for registration and session permissions. */
+export function AccountManagement() {
+  const [account, setAccount] = useState<AccountState | null>(null);
+  const [wallet, setWallet] = useState<string | null>(null);
+  const [walletStatus, setWalletStatus] = useState("Loading payout wallet…");
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    api<AccountState>("/account/session").then(async next => {
+      if (!active) return;
+      setAccount(next);
+      if (next.authenticated) {
+        try {
+          const earnings = await api<{ payout_wallet: string | null }>("/payments/creator/earnings");
+          if (active) { setWallet(earnings.payout_wallet); setWalletStatus("Not configured"); }
+        } catch {
+          if (active) setWalletStatus("Wallet status unavailable");
+        }
+      }
+    }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : "Connection unavailable."); });
+    return () => { active = false; };
+  }, [reload]);
+
+  async function signOut() {
+    setBusy(true);
+    setError("");
+    try {
+      await api("/account/logout", {});
+      window.location.assign("/account");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Sign out failed.");
+      setBusy(false);
+    }
+  }
+
+  return <AccountPageFrame>
+    {!account ? <section className={styles.statusSection}>
+      <h1 className={styles.heading}>{error ? "Connection unavailable." : "Opening your account…"}</h1>
+      {error && <><p role="alert" className={styles.error}>{error}</p><button className={styles.primaryButton} onClick={() => { setError(""); setReload(n => n + 1); }}>Retry</button></>}
+    </section> : account.authenticated ? <section className={styles.authSection}>
+      <div className={styles.intro}>
+        <span className={styles.eyebrow}>MY ACCOUNT</span>
+        <h1 className={styles.heading}>{account.username}</h1>
+      </div>
+      <div className={styles.managePanel}>
+        <h2>Creator payout wallet</h2>
+        <p className={styles.walletAddress}>{wallet || walletStatus}</p>
+        <Link className={styles.manageLink} href="/characters/publish">Manage payout wallet <span aria-hidden="true">→</span></Link>
+        <Link className={styles.manageLink} href="/characters/earnings">Creator earnings <span aria-hidden="true">→</span></Link>
+        <Link className={styles.manageLink} href="/characters">My characters <span aria-hidden="true">→</span></Link>
+        <Link className={styles.manageLink} href="/rehearsal">My stories <span aria-hidden="true">→</span></Link>
+      </div>
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+      <button className={styles.primaryButton} type="button" disabled={busy} onClick={() => void signOut()}>{busy ? "Signing out…" : "Sign out"}</button>
+    </section> : <>
+      <AccountForm key={mode} setup={account.setup_required || mode === "register"} onDone={() => window.location.assign("/account")} />
+      {!account.setup_required && <button type="button" className={styles.switchMode} onClick={() => setMode(m => m === "login" ? "register" : "login")}>{mode === "login" ? "New to Echoloom? Create account" : "Already have an account? Sign in"}</button>}
+    </>}
+  </AccountPageFrame>;
 }

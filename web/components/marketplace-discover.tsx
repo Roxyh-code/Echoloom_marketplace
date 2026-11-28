@@ -265,7 +265,7 @@ export function MarketplaceDiscover() {
       <div className="em-page">
         <header className="em-header">
           <Link className="em-brand" href="/marketplace" aria-label="Echoloom Discover home"><img className="em-brand-icon" src="/echoloom-gothic-mark.svg" alt="" aria-hidden="true" /><span>Echoloom<span className="em-brand-dot">.</span></span></Link>
-          <Link href="/characters/new" className="em-top-create" aria-label="Create a new character"><Icon name="plus" size={19}/></Link>
+          <div className="em-header-actions"><Link href="/account" className="em-top-create" aria-label="My account"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></Link><Link href="/characters/new" className="em-top-create" aria-label="Create a new character"><Icon name="plus" size={19}/></Link></div>
         </header>
 
         <section className="em-hero" aria-labelledby="em-hero-heading">

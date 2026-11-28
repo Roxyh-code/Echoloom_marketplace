@@ -1,5 +1,7 @@
 """Load Solana CLI keypairs and sign fixed authorization messages."""
 import json
+import os
+import stat
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -9,6 +11,21 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from .authorization import MESSAGE_LENGTH, decode_pubkey, encode_base58
+
+
+def check_signer_custody(path: str | Path) -> tuple[str, str | None]:
+    """Validate a private signer file without exposing its contents."""
+    try:
+        resolved = Path(path).expanduser().resolve(strict=True)
+        root = Path(__file__).resolve().parents[3]
+        if resolved.is_relative_to(root):
+            return "signer_path_inside_repository", None
+        if os.name == "posix" and stat.S_IMODE(resolved.stat().st_mode) & 0o077:
+            return "signer_permissions_invalid", None
+        signer = AuthorizationSigner.from_keypair_file(resolved)
+        return "ok", signer.public_key
+    except (OSError, RuntimeError, TypeError, ValueError):
+        return "signer_keypair_invalid", None
 
 
 class AuthorizationSigner:

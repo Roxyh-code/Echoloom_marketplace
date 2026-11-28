@@ -314,7 +314,6 @@ export function AccountManagement() {
       <div className={styles.intro}>
         <span className={styles.eyebrow}>MY ACCOUNT</span>
         <h1 className={styles.heading}>{account.username}</h1>
-        <p className={styles.description}>Signed in to Echoloom</p>
       </div>
       <div className={styles.managePanel}>
         <h2>Creator payout wallet</h2>
@@ -326,7 +325,6 @@ export function AccountManagement() {
       </div>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <button className={styles.primaryButton} type="button" disabled={busy} onClick={() => void signOut()}>{busy ? "Signing out…" : "Sign out"}</button>
-      <p className={styles.note}>Sign out to switch accounts. Your characters, stories and verified payout wallet remain saved. Switch the active wallet separately in Phantom.</p>
     </section> : <>
       <AccountForm key={mode} setup={account.setup_required || mode === "register"} onDone={() => window.location.assign("/account")} />
       {!account.setup_required && <button type="button" className={styles.switchMode} onClick={() => setMode(m => m === "login" ? "register" : "login")}>{mode === "login" ? "New to Echoloom? Create account" : "Already have an account? Sign in"}</button>}

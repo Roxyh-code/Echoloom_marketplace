@@ -25,6 +25,11 @@ from echoloom.payments.solana_rpc import DEVNET_GENESIS, account, rpc_call
 PROGRAM = Pubkey.from_string("DDNC5iENR2hGuqYUWdng2Yru94YugtJLf37QEqutVH4J")
 CONFIG = Pubkey.find_program_address([b"marketplace_config"], PROGRAM)[0]
 DISCRIMINATOR = sha256(b"global:rotate_authorized_signer").digest()[:8]
+# Explicit public pins for this handoff; never infer the intended destination from an incoming transaction.
+HANDOFF_OLD = "Dj1g1qvkbKtrVzzSuYqZ4zC7QRxEneU8jh5CYMo36Cxb"
+HANDOFF_NEW = "BWkA6mqVTtLXcWsrDCybq6Re5szKyj6Q4qLBpmX86Zun"
+DEFAULT_KEYPAIR = Path.home() / ".echoloom" / "devnet-signer.json"
+DEFAULT_RPC = "https://api.devnet.solana.com"
 
 
 def build_transaction(authority, new_signer, blockhash):
@@ -84,7 +89,7 @@ def validate_live(tx, url):
     result = rpc_call(url, "isBlockhashValid", [summary["blockhash"], {"commitment": "confirmed"}])
     if result.get("value") is not True:
         raise ValueError("Recent blockhash expired; rebuild and sign again")
-    return summary
+    return summary | {"previous_signer": str(old), "previous_config_version": version}
 
 
 def write_tx(tx, destination):
@@ -103,6 +108,67 @@ def sign_transaction(tx, keypair):
     sigs = list(tx.signatures)
     sigs[required.index(keypair.pubkey())] = keypair.sign_message(bytes(tx.message))
     return Transaction.populate(tx.message, sigs)
+
+
+def load_handoff_key(path):
+    reason, public = check_signer_custody(path)
+    if reason != "ok":
+        raise ValueError("Signer custody check failed: " + reason)
+    if public != HANDOFF_NEW:
+        raise ValueError("Handoff key does not match the pinned new signer")
+    keypair = Keypair.from_bytes(bytes(json.loads(Path(path).expanduser().read_text(encoding="utf-8"))))
+    if str(keypair.pubkey()) != HANDOFF_NEW:
+        raise ValueError("Signer file changed after validation")
+    return keypair
+
+
+def prepare_handoff(path, url):
+    load_handoff_key(path)
+    (authority, pause, old), version = state(url)
+    if str(old) != HANDOFF_OLD or Pubkey.from_string(HANDOFF_NEW) in (authority, pause):
+        raise ValueError("Handoff on-chain configuration no longer matches; investigate before signing")
+    print(json.dumps({"ready": True, "network": "devnet", "program_id": str(PROGRAM),
+                      "config_pda": str(CONFIG), "config_authority": str(authority),
+                      "old_signer": str(old), "new_signer": HANDOFF_NEW,
+                      "config_version": version}, indent=2), flush=True)
+
+
+def complete_handoff(tx, keypair, url, timeout=120):
+    """Validate, sign, broadcast and confirm the exact pre-approved rotation."""
+    summary = inspect(tx, False)
+    if summary["new_signer"] != HANDOFF_NEW or str(keypair.pubkey()) != HANDOFF_NEW:
+        raise ValueError("Handoff target does not match pinned new signer")
+    if not summary["signature_slots"][0]["valid"] or summary["signature_slots"][1]["filled"]:
+        raise ValueError("Handoff requires authority signature and an empty new-signer slot")
+    summary = validate_live(tx, url)
+    if summary["previous_signer"] != HANDOFF_OLD:
+        raise ValueError("Handoff old signer changed; investigate before signing")
+    print("PASS: exact rotation instruction, intended signer, authority signature and fresh Devnet blockhash", flush=True)
+    signed = sign_transaction(tx, keypair)
+    if not all(s["valid"] for s in inspect(signed, False)["signature_slots"]):
+        raise ValueError("Both valid signatures are required")
+    # The first signature is the transaction ID, even if RPC returns an ambiguous error.
+    txid = str(signed.signatures[0])
+    print("Transaction signature:", txid, flush=True)
+    print("Submitting to Devnet...", flush=True)
+    result = rpc_call(url, "sendTransaction", [base64.b64encode(bytes(signed)).decode("ascii"),
+        {"encoding": "base64", "preflightCommitment": "confirmed"}])
+    if result != txid:
+        raise ValueError("Handoff RPC returned unexpected signature; check printed transaction ID")
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        status = rpc_call(url, "getSignatureStatuses", [[txid], {"searchTransactionHistory": True}])["value"][0]
+        if status and status.get("err"):
+            raise ValueError("Rotation transaction failed")
+        if status and status.get("confirmationStatus") in ("confirmed", "finalized"):
+            (_, _, current), version = state(url)
+            if str(current) == HANDOFF_NEW and version > summary["previous_config_version"]:
+                print("PASS: authorization_signer now equals new signer")
+                print("authorization_signer:", current)
+                print("config_version:", version)
+                return txid
+        time.sleep(1)
+    raise ValueError("Confirmation timed out; check signature and on-chain config before retrying")
 
 
 def main(argv=None):
@@ -126,8 +192,23 @@ def main(argv=None):
     p.add_argument("--wait", action="store_true")
     p.add_argument("--commitment", choices=("confirmed", "finalized"), default="finalized")
     p.add_argument("--timeout", type=float, default=120)
+    p = sub.add_parser("prepare", help="Read-only check before requesting a fresh transaction")
+    p.add_argument("--keypair", default=str(DEFAULT_KEYPAIR))
+    p = sub.add_parser("complete", help="Validate, sign, submit and verify this exact handoff")
+    p.add_argument("--tx", default="rotation-partial.txt")
+    p.add_argument("--keypair", default=str(DEFAULT_KEYPAIR))
+    p.add_argument("--timeout", type=float, default=120)
     args = parser.parse_args(argv)
     try:
+        if args.command == "prepare":
+            prepare_handoff(args.keypair, DEFAULT_RPC)
+            return 0
+        if args.command == "complete":
+            # File only: never treat an absent path as an encoded transaction.
+            tx = Transaction.from_bytes(base64.b64decode(
+                Path(args.tx).expanduser().read_text(encoding="utf-8-sig").strip(), validate=True))
+            complete_handoff(tx, load_handoff_key(args.keypair), DEFAULT_RPC, args.timeout)
+            return 0
         url = getattr(args, "rpc_url", None) or Settings(_env_file=None).solana_rpc_url
         if args.command == "build":
             authority = Pubkey.from_string(args.config_authority)
@@ -182,7 +263,7 @@ def main(argv=None):
         raise ValueError("Confirmation timed out; check signature and on-chain config before retrying")
     except Exception as exc:
         # Only print controlled validation messages, never keypair contents or RPC response bodies.
-        print("Rotation failed:", str(exc) if type(exc) is ValueError and str(exc).startswith(("Expected exactly", "Unexpected program", "Invalid existing", "Invalid new", "Rotation does", "Recent blockhash", "Only Solana", "Unexpected marketplace", "Signer custody", "Signer file changed", "Config authority", "Both valid", "Key is not", "Confirmed transaction", "Confirmation timed", "Rotation transaction")) else type(exc).__name__, file=sys.stderr)
+        print("Rotation failed:", str(exc) if type(exc) is ValueError and str(exc).startswith(("Handoff ", "Expected exactly", "Unexpected program", "Invalid existing", "Invalid new", "Rotation does", "Recent blockhash", "Only Solana", "Unexpected marketplace", "Signer custody", "Signer file changed", "Config authority", "Both valid", "Key is not", "Confirmed transaction", "Confirmation timed", "Rotation transaction")) else type(exc).__name__, file=sys.stderr)
         return 1
 
 

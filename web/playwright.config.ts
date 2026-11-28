@@ -24,7 +24,9 @@ export default defineConfig({
       timeout: 30000,
     },
     {
-      command: "API_BASE_URL=http://127.0.0.1:8001 npm run dev -- --port 3001",
+      command: process.env.ECHOLOOM_GALLERY_CAPTURE === "1"
+        ? "API_BASE_URL=http://127.0.0.1:8001 npm run start -- --port 3001"
+        : "API_BASE_URL=http://127.0.0.1:8001 npm run dev -- --port 3001",
       url: "http://127.0.0.1:3001/characters",
       reuseExistingServer: false,
       timeout: 60000,

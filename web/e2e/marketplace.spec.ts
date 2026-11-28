@@ -1,3 +1,4 @@
+import { galleryCapture, galleryPortrait, galleryShot } from "./gallery-capture";
 import { test, expect } from "@playwright/test";
 import { readCurrentSegment } from "./rehearsal-reader";
 
@@ -33,7 +34,7 @@ test("Discovery shows unified placeholder character cards without separate artwo
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator(".em-hero h1")).toHaveCSS("font-family", /Pirata One/);
   await expect(page.locator(".em-cover-title").first()).toHaveCSS("font-family", /Grenze Gotisch/);
-  await page.screenshot({ path: "test-results/editorial-marketplace.png", fullPage: true });
+  if (!galleryCapture) await page.screenshot({ path: "test-results/editorial-marketplace.png", fullPage: true });
   await page.getByRole("searchbox", { name: "Search characters" }).fill("Mira");
   await expect(page.getByRole("link", { name: "View character Mira" })).toBeVisible();
   await expect(page.getByRole("link", { name: "View character Leo" })).toHaveCount(0);
@@ -191,6 +192,7 @@ test("owned published character appears once, opens public detail and supports l
     data: { username: "hazelcreator", password: "test-password-12345" },
   });
   expect(signup.status()).toBe(200);
+  if (galleryCapture) await galleryPortrait(page, character_id);
   const published = await page.request.post(backend + "/api/marketplace/listings", {
     data: {
       character_id,
@@ -224,7 +226,7 @@ test("owned published character appears once, opens public detail and supports l
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator(".em-detail-page")).toHaveCSS("background-color", "rgb(9, 10, 16)");
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.screenshot({ path: "test-results/editorial-public-listing.png", fullPage: true });
+  if (galleryCapture) await galleryShot(page, "public-listing"); else await page.screenshot({ path: "test-results/editorial-public-listing.png", fullPage: true });
 
   await page.goto("/characters/publish?character=" + encodeURIComponent(character_id));
   await expect(page.getByRole("heading", { name: "Manage listing" })).toBeVisible();
@@ -233,7 +235,7 @@ test("owned published character appears once, opens public detail and supports l
   await expect(page.getByText(/Planned test pack:/)).toBeHidden();
   await expect(page.getByLabel("Public description")).toHaveValue("A curious archivist.");
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: "test-results/editorial-listing-management.png", fullPage: true });
+  if (galleryCapture) await galleryShot(page, "listing-management"); else await page.screenshot({ path: "test-results/editorial-listing-management.png", fullPage: true });
   page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Unpublish listing" }).click();
   await expect(page.getByText(/Listing unpublished\. Your private character/)).toBeVisible();
@@ -253,7 +255,13 @@ test("owned published character appears once, opens public detail and supports l
   await expect(page.getByRole("heading",{name:"Your characters"})).toBeVisible();
   await expect(page.getByText("Hazel",{exact:true})).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:"test-results/editorial-creator-earnings.png",fullPage:false});
+  if (galleryCapture) {
+    await galleryShot(page, "creator-earnings");
+    await page.goto("/account");
+    await expect(page.getByRole("heading", {name:"hazelcreator"})).toBeVisible();
+    await expect(page.getByRole("button", {name:"Sign out"})).toBeVisible();
+    await galleryShot(page, "account");
+  } else await page.screenshot({path:"test-results/editorial-creator-earnings.png",fullPage:false});
 });
 
 test("bottom navigation keeps the same order and column across pages, even on hover", async ({ page }) => {
@@ -322,6 +330,7 @@ test("two published characters can be cast from Discover and detail, replaced, a
     data: { username: "castcreator", password: "test-password-12345" },
   });
   expect(account.status()).toBe(200);
+  if (galleryCapture) for (const id of Object.values(characters)) await galleryPortrait(page, id);
   const listings: Record<string, string> = {};
   for (const name of ["Hazel", "Rowan", "Vesper"]) {
     const result = await page.request.post(backend + "/api/marketplace/listings", {
@@ -341,6 +350,10 @@ test("two published characters can be cast from Discover and detail, replaced, a
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/marketplace");
+  if (galleryCapture) {
+    await expect(page.getByRole("link", { name: "View published character Hazel" })).toBeVisible();
+    await galleryShot(page, "marketplace");
+  }
   await page.getByRole("button", { name: "Select Hazel for your cast" }).click();
   await page.getByRole("link", { name: "View published character Rowan" }).click();
   await expect(page).toHaveURL(new RegExp("/marketplace/" + listings.Rowan));
@@ -349,6 +362,7 @@ test("two published characters can be cast from Discover and detail, replaced, a
   const tray = page.getByRole("complementary", { name: "Selected story cast" });
   await expect(tray).toContainText("Hazel");
   await expect(tray).toContainText("Rowan");
+  if (galleryCapture) await galleryShot(page, "cast");
 
   // Replace slot A with a third published character, leaving slot B unchanged.
   await tray.getByRole("button", { name: "Replace Hazel" }).click();
@@ -364,6 +378,10 @@ test("two published characters can be cast from Discover and detail, replaced, a
   await expect(page.getByLabel("What situation are they in?", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Vesper" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Rowan" })).toBeVisible();
+  if (galleryCapture) {
+    await page.getByLabel("What situation are they in?", { exact: false }).fill("At midnight, two strangers discover a sealed letter in an abandoned railway station.");
+    await galleryShot(page, "story-setup");
+  }
 
   const scenes = await (await page.request.get(backend + "/api/rehearsal/scenes")).json();
   expect(scenes).toHaveLength(1);
@@ -542,7 +560,7 @@ test("Next line stops at 40 for private characters and opens wallet-unlock expla
   await expect(sheet.getByRole("button", {name:"Connect wallet"})).toBeDisabled();
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>document.fonts.ready);
-  await page.screenshot({path:"test-results/editorial-story-unlock.png",fullPage:false});
+  if (galleryCapture) await galleryShot(page, "story-unlock"); else await page.screenshot({path:"test-results/editorial-story-unlock.png",fullPage:false});
   await sheet.getByRole("button", { name: "Return to story" }).click();
 
   const backendScene = await (await page.request.get(backend + "/api/rehearsal/scenes/" + sid)).json();

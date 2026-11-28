@@ -97,6 +97,9 @@ if __name__ == "__main__":
         settings = Settings(
             _env_file=None,
             companion_worker_enabled=False,
+            allow_additional_accounts=os.environ.get("ECHOLOOM_GALLERY_CAPTURE") == "1",
+            solana_creator_self_service_enabled=os.environ.get("ECHOLOOM_GALLERY_CAPTURE") == "1",
+            solana_payments_enabled=False,
             app_origin="http://127.0.0.1:3001",
             database_url=f"sqlite:///{directory}/test.db",
             image_directory=Path(directory) / "images",

@@ -11,6 +11,7 @@ test("mobile character entry → profile + portrait → edit → refine → port
   await page.setViewportSize({ width: 390, height: 844 });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  if (galleryCapture) await galleryAccount(page, "gallery_portrait_editor");
   await page.goto("/characters");
   await expect(page).toHaveURL(/rehearsal\?view=characters/);
   await expect(
@@ -33,7 +34,7 @@ test("mobile character entry → profile + portrait → edit → refine → port
     .last()
     .click();
   await expect(page.getByAltText("Portrait of Evelyn")).toBeVisible();
-  const cc = await (await request.get("/api/creator/characters")).json();
+  const cc = await (await (galleryCapture ? page.request : request).get("/api/creator/characters")).json();
   expect(cc).toHaveLength(1);
   expect(cc[0].current_image_id).toBeTruthy();
   await page.screenshot({

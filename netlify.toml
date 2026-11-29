@@ -4,3 +4,9 @@
   base = "web"
   command = "npm run build"
   publish = ".next"
+
+[build.environment]
+  # API_BASE_URL is the backend that /api/* is rewritten to (see
+  # web/next.config.ts). Next.js must write it into its server routing
+  # manifests, so the secrets scanner would otherwise always fail the build.
+  SECRETS_SCAN_OMIT_KEYS = "API_BASE_URL"

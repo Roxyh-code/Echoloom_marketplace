@@ -136,6 +136,7 @@ if __name__ == "__main__":
         @app.post("/__test/reset")
         def reset():
             image_gate.set()
+            settings.solana_payments_enabled = False
             with engine.begin() as conn:
                 for table in reversed(Base.metadata.sorted_tables):
                     conn.execute(delete(table))
@@ -143,6 +144,13 @@ if __name__ == "__main__":
             if hasattr(app.state.text, "long_story"):
                 app.state.text.long_story = False
             return {"reset": True}
+
+        if os.environ.get("ECHOLOOM_GALLERY_CAPTURE") == "1":
+            @app.post("/__test/gallery-payment")
+            def gallery_payment():
+                from gallery_payment_fixture import enable_gallery_payment
+                enable_gallery_payment(settings, Path(directory))
+                return {"mode": "synthetic settlement fixture"}
 
         @app.post("/__test/long-story/{enabled}")
         def long_story(enabled: bool):

@@ -18,7 +18,7 @@
 <!-- product-gallery:start -->
 ## Product gallery
 
-Follow the creator and reader journeys: build a character, publish and monetize it, cast characters in a story, direct and save scenes, then connect a reader wallet to review an unlock.
+Follow the creator and reader journeys: build a character, publish and monetize it, cast characters in a story, direct and save scenes, then connect a reader wallet, approve a story unlock and see the creator earnings.
 
 ### 01 · Discover & account
 
@@ -204,10 +204,38 @@ Follow the creator and reader journeys: build a character, publish and monetize 
   </tr>
 </table>
 
-<p><small>Actual mobile browser captures in isolated test scenarios. AI profiles, portrait artwork, research and voice responses use deterministic fixtures. Wallet connection uses an ephemeral Wallet Standard test wallet with real Ed25519 challenge signatures verified by the application backend; creator monetization and zero earnings are persisted in the test database. The quote-review screen uses a UI-only response fixture, not a valid signed payment authorization. Chain checkout remains disabled for captures; no paid unlock, transaction receipt or earnings are fabricated. <a href="docs/PRODUCT_GALLERY.md">Capture and live-provider verification guide</a>.</small></p>
+### 09 · Pay, continue & earn
+
+A reader purchases 40 more story sentences for one test token. The application builds the signed purchase, verifies settlement and grants access; each of two distinct creators receives 0.45 tokens and the platform receives 0.10. The five screenshots below are actual application captures with **simulated chain settlement in an isolated test environment**, not live transaction evidence.
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-buyer-signed-quote.png"><img src="docs/assets/screenshots/editorial-buyer-signed-quote.png" alt="Review signed quote (simulated settlement)" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-buyer-approve-payment.png"><img src="docs/assets/screenshots/editorial-buyer-approve-payment.png" alt="Approve payment in wallet (simulated settlement)" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-buyer-story-unlocked.png"><img src="docs/assets/screenshots/editorial-buyer-story-unlocked.png" alt="Continue with 80 sentences (simulated settlement)" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Review signed quote</b></td>
+    <td align="center"><b>Approve payment in wallet</b></td>
+    <td align="center"><b>Continue with 80 sentences</b></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-creator-paid-rin.png"><img src="docs/assets/screenshots/editorial-creator-paid-rin.png" alt="Creator A · 0.45 tokens (simulated settlement)" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-creator-paid-tao.png"><img src="docs/assets/screenshots/editorial-creator-paid-tao.png" alt="Creator B · 0.45 tokens (simulated settlement)" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Creator A · 0.45 tokens</b></td>
+    <td align="center"><b>Creator B · 0.45 tokens</b></td>
+  </tr>
+</table>
+
+<p><small>Actual mobile browser captures in isolated test scenarios. AI profiles, portrait artwork, research and voice responses use deterministic fixtures. Wallet connection uses an ephemeral Wallet Standard test wallet with real Ed25519 challenge signatures verified by the application backend; creator monetization and zero earnings are persisted in the test database. The quote-review screen uses a UI-only response fixture, not a valid signed payment authorization. Sections 01–08 use payment-disabled captures. Section 09 uses a separate test-only settlement fixture: real signed quotes, transaction construction, receipt/transaction validators and persisted test entitlements/earnings, with synthetic chain evidence and an ephemeral wallet that never broadcasts. No screenshot is proof of a live payment. <a href="docs/PRODUCT_GALLERY.md">Capture and live-provider verification guide</a>.</small></p>
 <!-- product-gallery:end -->
 
-> **Project status:** Local hackathon prototype. Character creation, autonomous web research, persistent voice selection, on-demand story audio, publishing, interactive rehearsal, wallet verification, signed checkout and earnings reporting are implemented. Standard CI passed for the research and voice integrations. Live provider acceptance, full local-validator execution and live Devnet settlement remain separate checks. Research, voice synthesis and payments are opt-in server features.
+> **Project status:** Local hackathon prototype. Character creation, autonomous web research, persistent voice selection, on-demand story audio, publishing, interactive rehearsal, wallet verification, signed checkout and earnings reporting are implemented. Standard CI passed for the research and voice integrations. An independent Solana Devnet deployment was initialized and verified in the developer's run; the developer subsequently reported successful end-to-end checkout. Purchase transaction evidence and live success screenshots have not been independently collected here. Research and voice live-provider acceptance remain separate checks. Research, voice synthesis and payments are opt-in server features.
 
 ---
 
@@ -265,7 +293,7 @@ flowchart LR
 | **Free preview** | 40 free AI-generated sentences per normal scene, enforced on the server. The original built-in sample demo is exempt. |
 | **Wallet connection** | Devnet-compatible Wallet Standard connection, signed ownership verification and restoration of an existing verified binding. |
 | **Creator earnings** | Account-level payout wallet setup, per-listing monetization opt-in, zero-income listings and verified-payment reporting. |
-| **Paid unlock** | Signed quote, client transaction builder, Anchor settlement, server-side receipt verification and 40 additional sentences per verified purchase. Live chain acceptance pending. |
+| **Paid unlock** | Signed quote, client transaction builder, Anchor settlement, server-side receipt verification and 40 additional sentences per verified purchase. Independent Devnet checkout reported working by the developer; gallery settlement is simulated. |
 
 The project uses a consistent, mobile-first **dark fantasy / moonlit violet** interface. Discover, Characters and My Stories share the same app frame and bottom navigation.
 
@@ -509,7 +537,7 @@ For three prepared accounts, two original listings and a 40-sentence checkout sc
 
 ### Enable Devnet checkout
 
-The teammate has supplied Devnet public deployment details, now staged in [.env.example](.env.example) and [web/.env.example](web/.env.example). Follow the [Devnet integration and acceptance runbook](docs/DEVNET_INTEGRATION.md) and [deployment checklist](docs/PAYMENT_DEPLOYMENT_CHECKLIST.md) to verify the deployed program, mint and owner token accounts before considering activation. The backend signer file must stay outside the repository. Keep `SOLANA_PAYMENTS_ENABLED=false` until readiness checks pass. Buyer and recipient wallets must use Devnet test assets, never real funds.
+The original teammate deployment is recorded in [.env.example](.env.example) and [web/.env.example](web/.env.example). For the independently controlled deployment used in the developer's latest checkout test, follow [Independent Devnet deployment](docs/INDEPENDENT_DEVNET.md) and use the verified local manifest to switch public pins. The original examples remain historical defaults; do not overwrite a working .env. Follow the [Devnet integration and acceptance runbook](docs/DEVNET_INTEGRATION.md) and [deployment checklist](docs/PAYMENT_DEPLOYMENT_CHECKLIST.md) to verify the deployed program, mint and owner token accounts before considering activation. The backend signer file must stay outside the repository. Keep `SOLANA_PAYMENTS_ENABLED=false` until readiness checks pass. Buyer and recipient wallets must use Devnet test assets, never real funds.
 
 ## Repository map
 
@@ -566,7 +594,7 @@ Pytest covers research discovery, background execution and explicit revision app
 | Payment integration safeguards | PR #52 merged; standard CI passed |
 | Local validator and ledger acceptance | PR #53 merged; standard CI passed; full validator run not confirmed |
 | Disposable demo environment | PR #54 merged; standard CI passed; actual operator run not confirmed |
-| Devnet settlement and earnings | Teammate public parameters and source/IDL compatibility committed to an integration branch; complete read-only deployment checks, secure signer custody, real wallet/transaction and 40→80 entitlement still pending |
+| Devnet settlement and earnings | Independent Devnet deployment, initialization and buyer funding reported verified; end-to-end checkout reported successful by developer. Live purchase signatures and balance/receipt evidence not yet recorded in this README. |
 | Production readiness | Public authentication hardening, cross-device order reconciliation, concurrency safeguards, job queue, operations and licensing review outstanding |
 
 Run payment regressions from the root:

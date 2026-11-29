@@ -1,0 +1,109 @@
+name: Capture payment flow gallery
+on:
+  push:
+    branches: [docs/payment-flow-gallery]
+    paths:
+      - '.github/workflows/payment-gallery.yml'
+      - 'web/e2e/gallery-wallet.spec.ts'
+      - 'tests/mvp/gallery_payment_fixture.py'
+      - 'tests/mvp/browser_server.py'
+      - 'README.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/docs/payment-flow-gallery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ECHOLOOM_GALLERY_CAPTURE: '1'
+      API_BASE_URL: http://127.0.0.1:8001
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -e ".[dev]"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Capture payment workflow in isolated test server
+        working-directory: web
+        run: npx playwright test e2e/gallery-wallet.spec.ts --reporter=line --timeout=120000
+      - name: Validate the five new PNGs
+        run: |
+          .venv/bin/python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          for name in ("buyer-signed-quote", "buyer-approve-payment", "buyer-story-unlocked", "creator-paid-rin", "creator-paid-tao"):
+              path = Path("web/test-results/editorial-" + name + ".png")
+              with Image.open(path) as im:
+                  im.verify()
+              assert path.stat().st_size > 1024, path
+          PY
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: payment-gallery-diagnostics
+          path: web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: payment-gallery-captures
+          path: |
+            web/test-results/editorial-buyer-signed-quote.png
+            web/test-results/editorial-buyer-approve-payment.png
+            web/test-results/editorial-buyer-story-unlocked.png
+            web/test-results/editorial-creator-paid-rin.png
+            web/test-results/editorial-creator-paid-tao.png
+          if-no-files-found: error
+          retention-days: 14
+  publish:
+    needs: capture
+    if: github.ref == 'refs/heads/docs/payment-flow-gallery'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: payment-gallery-captures
+          path: /tmp/payment-gallery
+      - name: Publish only the new payment gallery screenshots
+        run: |
+          set -euo pipefail
+          branch=docs/payment-flow-gallery
+          git fetch origin "$branch"
+          test "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)"
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          for name in ("buyer-signed-quote", "buyer-approve-payment", "buyer-story-unlocked", "creator-paid-rin", "creator-paid-tao"):
+              basename = "editorial-" + name + ".png"
+              source = Path("/tmp/payment-gallery") / basename
+              assert source.read_bytes()[:8] == b'\x89PNG\r\n\x1a\n'
+              shutil.copyfile(source, Path("docs/assets/screenshots") / basename)
+          PY
+          git add -- docs/assets/screenshots/editorial-buyer-signed-quote.png docs/assets/screenshots/editorial-buyer-approve-payment.png docs/assets/screenshots/editorial-buyer-story-unlocked.png docs/assets/screenshots/editorial-creator-paid-rin.png docs/assets/screenshots/editorial-creator-paid-tao.png
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: add five captured payment workflow screenshots"
+          git push origin HEAD:refs/heads/"$branch"

@@ -87,14 +87,17 @@ export function CheckoutPanel({sceneId, language, available, onPaid, onClose, on
   const ready = (liveAvailable ?? available) && !!connected;
   const [boundWallet, setBoundWallet] = useState<string | null>(null);
   const attempted = useRef(new Set<StandardWallet>());
+  // Explicit switching must win over both wallet events and in-flight restore calls.
+  const [switchingFrom, setSwitchingFrom] = useState<string | null>(null);
+  const switchingRef = useRef<string | null>(null);
   const {wallets: registered, revision, restore} = provider;
   useEffect(() => {
-    if (saved || guard.current || registered.length === 0) return;
+    if (saved || switchingRef.current || guard.current || registered.length === 0) return;
     const controller = new AbortController();
     void (async () => {
       try {
         const status = await walletStatus(controller.signal);
-        if (controller.signal.aborted || guard.current) return;
+        if (controller.signal.aborted || switchingRef.current || guard.current) return;
         setBoundWallet(status.verified ? status.wallet : null);
         if (!status.verified || !status.wallet) {
           setConnected(null);
@@ -107,7 +110,7 @@ export function CheckoutPanel({sceneId, language, available, onPaid, onClose, on
           if (!account && !attempted.current.has(wallet)) {
             attempted.current.add(wallet);
             const restored = await restore(wallet).catch(() => null);
-            if (controller.signal.aborted || guard.current) return;
+            if (controller.signal.aborted || switchingRef.current || guard.current) return;
             if (restored) account = restored;
           }
           if (account?.address === status.wallet && account.chains.includes(SOLANA_PAYMENT_CHAIN)) {
@@ -116,10 +119,10 @@ export function CheckoutPanel({sceneId, language, available, onPaid, onClose, on
           }
         }
         setConnected(null);
-      } catch { if (!controller.signal.aborted && !guard.current) setConnected(null); }
+      } catch { if (!controller.signal.aborted && !switchingRef.current && !guard.current) setConnected(null); }
     })();
     return () => controller.abort();
-  }, [registered, revision, restore, saved]);
+  }, [registered, revision, restore, saved, switchingFrom]);
 
   // Wallet change events invalidate stale quotes and connections. Check again
   // immediately before payment; no transaction may use a stale account.
@@ -195,6 +198,25 @@ export function CheckoutPanel({sceneId, language, available, onPaid, onClose, on
     }
   }
 
+  function changeWallet() {
+    if (!connected || saved || guard.current) return;
+    switchingRef.current = connected.account.address;
+    setSwitchingFrom(connected.account.address);
+    setConnected(null);
+    setQuote(null);
+    setLiveAvailable(null);
+    setError("");
+    setPhase("idle");
+  }
+
+  function finishConnection(wallet: StandardWallet, account: WalletAccount) {
+    setBoundWallet(account.address);
+    setConnected({wallet, account});
+    switchingRef.current = null;
+    setSwitchingFrom(null);
+    setPhase("idle");
+  }
+
   function connect() {
     if (!selected || saved) return;
     void run(async () => {
@@ -203,28 +225,37 @@ export function CheckoutPanel({sceneId, language, available, onPaid, onClose, on
       const account = await walletWait(provider.connect(selected));
       if (!mounted.current) return;
       if (!account.chains.includes(SOLANA_PAYMENT_CHAIN)) throw new Error("Select Solana Devnet in your wallet.");
+      if (switchingRef.current === account.address) {
+        throw new Error(tr("Select a different account in your wallet extension, then click Connect wallet again.", "请先在钱包插件中切换到其他账户，再点击连接钱包。"));
+      }
       const previous = await walletStatus();
       if (!mounted.current) return;
       if (previous.verified && previous.wallet === account.address) {
-        setBoundWallet(account.address);
-        setConnected({wallet:selected,account});
-        setPhase("idle");
+        finishConnection(selected, account);
         return;
       }
       setStep("challenge");
       const challenge = await payment<{challenge_id:string; message:string}>("wallet/challenge", {wallet:account.address});
       if (!mounted.current) return;
       setStep("sign");
-      const signature = await walletWait(provider.signMessage(selected, account, new TextEncoder().encode(challenge.message)));
+      const liveAccount = selected.accounts[0];
+      if (liveAccount?.address !== account.address || !liveAccount.chains.includes(SOLANA_PAYMENT_CHAIN)) {
+        throw new Error("Wallet account changed. Reconnect before continuing.");
+      }
+      const signature = await walletWait(provider.signMessage(selected, liveAccount, new TextEncoder().encode(challenge.message)));
       if (!mounted.current) return;
       if (signature.length !== 64) throw new Error("Invalid wallet signature.");
+      if (selected.accounts[0]?.address !== account.address || !selected.accounts[0]?.chains.includes(SOLANA_PAYMENT_CHAIN)) {
+        throw new Error("Wallet account changed. Reconnect before continuing.");
+      }
       setStep("bind");
       await payment("wallet/verify", {challenge_id:challenge.challenge_id,
         signature_b64:btoa(String.fromCharCode(...signature))});
       if (!mounted.current) return;
-      setBoundWallet(account.address);
-      setConnected({wallet:selected,account});
-      setPhase("idle");
+      if (selected.accounts[0]?.address !== account.address || !selected.accounts[0]?.chains.includes(SOLANA_PAYMENT_CHAIN)) {
+        throw new Error("Wallet account changed. Reconnect before continuing.");
+      }
+      finishConnection(selected, selected.accounts[0]);
     });
   }
 
@@ -310,7 +341,8 @@ export function CheckoutPanel({sceneId, language, available, onPaid, onClose, on
       </div>
       {!(liveAvailable ?? available) && !saved && <p role="status">{tr("Wallet verification is available. Payments are not enabled for this scene or deployment.",
         "可以验证钱包；当前场景或部署尚未开启付款。")}</p>}
-      {!connected && !saved && boundWallet && <p role="status">{tr("Saved verified wallet: ","已保存验证钱包：")}{boundWallet.slice(0,6)}…{boundWallet.slice(-4)}. {tr("Reconnect if locked or disconnected.","如钱包已锁定或断开，请重新连接。")}</p>}
+      {!connected && !saved && switchingFrom && <p role="status">{tr("Switch to another account in your wallet extension, then connect and verify it here. Your previous wallet remains bound until verification succeeds.", "请在钱包插件中切换到其他账户，再在这里连接并验证。验证成功前，原钱包绑定保持不变。")}</p>}
+      {!connected && !saved && !switchingFrom && boundWallet && <p role="status">{tr("Saved verified wallet: ","已保存验证钱包：")}{boundWallet.slice(0,6)}…{boundWallet.slice(-4)}. {tr("Reconnect if locked or disconnected.","如钱包已锁定或断开，请重新连接。")}</p>}
       {!connected && !saved && wallets.length === 0 && <p role="status">{tr("No Devnet-compatible wallet detected. Install or unlock Phantom or Solflare.","未检测到兼容 Devnet 的钱包，请安装或解锁 Phantom 或 Solflare。")}</p>}
       {!connected && !saved && wallets.length > 0 && <label>{tr("Wallet","钱包")}
         <select value={selected?.name ?? ""} onChange={e => setSelectedWallet(e.target.value)}>
@@ -326,7 +358,8 @@ export function CheckoutPanel({sceneId, language, available, onPaid, onClose, on
         disabled={!selected || working} onClick={connect}>{tr("Connect wallet","连接钱包")}</button>}
       {!saved && connected && phase !== "review" && phase !== "paid" && <button className="rh-primary"
         disabled={!ready || working} onClick={requestQuote}>{tr("Get payment quote","获取付款报价")}</button>}
-      {!saved && connected && !working && phase !== "paid" && <button className="rh-secondary" onClick={() => { setConnected(null); setQuote(null); setPhase("idle"); }}>{tr("Change wallet","更换钱包")}</button>}
+      {!saved && connected && !working && phase !== "paid" && <button className="rh-secondary" onClick={changeWallet}>{tr("Change wallet","更换钱包")}</button>}
+      {!saved && !connected && switchingFrom && !working && <button className="rh-secondary" onClick={() => { switchingRef.current = null; setSwitchingFrom(null); setError(""); setPhase("idle"); }}>{tr("Cancel wallet change","取消更换钱包")}</button>}
       {!saved && connected && phase === "review" && <button className="rh-primary"
         disabled={!ready || working} onClick={purchase}>{tr("Confirm payment","确认付款")}</button>}
       {saved && !saved.tx_signature && !working && <>

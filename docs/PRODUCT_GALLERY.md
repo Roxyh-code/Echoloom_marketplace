@@ -1,12 +1,12 @@
 # Product gallery capture
 
-The README follows the user journey: Discover → Account → Character creation → Research and voice → Publish → Cast → Rehearse → Review → Unlock → Earnings.
+The README follows the user journey: Discover → Account → Character creation and customization → Research and voice → Publish → Creator payout wallet and monetization → Cast and direct → Save, revisit and export → Buyer wallet and unlock. The README links 35 captures.
 
 ## Automated capture
 
 The branch-scoped GitHub Actions capture job builds Next.js in production mode and starts an isolated FastAPI browser test server. It does not load a developer's .env, private database, wallet keys or paid provider credentials. Capture-only helpers authenticate via the actual account API, request portraits via the actual creator API, wait for completed images, exercise publishing and casting, and capture a fixed mobile viewport. The production Next.js server does not render development issue badges.
 
-The fixture image provider uses existing development-only sample illustrations; see [sample art provenance](SAMPLE_ART_ASSETS.md). The test does not demonstrate live image generation. Research sources and voice responses are mocked, and payment remains disabled. Do not describe zero-income screens or paywall screenshots as evidence of settlement. The standard browser tests remain separate from gallery mode.
+The fixture image provider uses existing development-only sample illustrations; see [sample art provenance](SAMPLE_ART_ASSETS.md). The test does not demonstrate live image generation. Research sources and voice responses are mocked. Wallet onboarding uses ephemeral Ed25519 test keys via a Wallet Standard browser fixture: the real backend verifies challenge signatures and persists payout and buyer wallet bindings. Creator opt-in, publishing and zero-income earnings are tested against the isolated database. The payment quote review capture is a UI-only response fixture; it is not a valid signed quote. The chain remains payment-disabled, the fixture wallet cannot send transactions, and no paid unlock, receipt or earnings are fabricated. Do not describe these screens as evidence of settlement. The standard browser tests remain separate from gallery mode.
 
 ## Live provider acceptance
 
@@ -21,7 +21,7 @@ From the repository root, with .venv installed and Node dependencies ready:
 ```bash
 cd web
 API_BASE_URL=http://127.0.0.1:8001 npm run build
-ECHOLOOM_GALLERY_CAPTURE=1 npx playwright test e2e/marketplace.spec.ts e2e/editorial-ui.spec.ts e2e/mobile-characters.spec.ts e2e/rehearsal.spec.ts --reporter=line
+ECHOLOOM_GALLERY_CAPTURE=1 npx playwright test e2e/marketplace.spec.ts e2e/editorial-ui.spec.ts e2e/mobile-characters.spec.ts e2e/rehearsal.spec.ts e2e/gallery-wallet.spec.ts --reporter=line
 ```
 
 Review all PNGs in `web/test-results` before replacing `docs/assets/screenshots/editorial-*.png`. Normal testing does not need gallery mode.

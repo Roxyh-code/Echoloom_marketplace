@@ -1,0 +1,6 @@
+# The Next.js frontend lives in web/; the repository root holds the Python
+# backend and has no package.json, so builds must run from web/.
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = ".next"

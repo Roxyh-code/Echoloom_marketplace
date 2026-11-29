@@ -1,7 +1,7 @@
 name: Refresh product gallery
 on:
   push:
-    branches: [docs/complete-wallet-workflow-gallery]
+    branches: [fix/complete-gallery-assets]
     paths:
       - '.github/workflows/product-gallery.yml'
       - 'web/e2e/**'
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   capture:
-    if: github.ref == 'refs/heads/docs/complete-wallet-workflow-gallery'
+    if: github.ref == 'refs/heads/fix/complete-gallery-assets'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -62,6 +62,14 @@ jobs:
               assert path.stat().st_size > 1024, name
               print(name, path.stat().st_size)
           PY
+      - name: Upload diagnostics if capture fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery-failure-diagnostics
+          path: web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: refreshed-product-gallery
@@ -71,7 +79,7 @@ jobs:
 
   publish-captures:
     needs: capture
-    if: github.ref == 'refs/heads/docs/complete-wallet-workflow-gallery'
+    if: github.ref == 'refs/heads/fix/complete-gallery-assets'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -86,7 +94,7 @@ jobs:
       - name: Replace only gallery PNGs on the review branch
         run: |
           set -euo pipefail
-          branch=docs/complete-wallet-workflow-gallery
+          branch=fix/complete-gallery-assets
           git fetch origin "$branch"
           test "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)"
           python - <<'PY'

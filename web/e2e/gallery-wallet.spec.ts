@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, Transaction } from "@solana/web3.js";
 import { galleryAccount, galleryCapture, galleryPortrait, galleryShot } from "./gallery-capture";
 import { readCurrentSegment } from "./rehearsal-reader";
 
@@ -14,7 +14,8 @@ function testWallet() {
   return { address, sign: (message: number[]) => Array.from(sign(null, Buffer.from(message), privateKey)) };
 }
 
-async function installWallet(page: Page, wallet: ReturnType<typeof testWallet>) {
+async function installWallet(page: Page, wallet: ReturnType<typeof testWallet>, send?: (wire: number[]) => Promise<number[]>) {
+  if (send) await page.exposeFunction("gallerySendTransaction", send);
   await page.exposeFunction("gallerySignMessage", wallet.sign);
   await page.addInitScript(({ address }) => {
     const account = { address, chains: ["solana:devnet"] };
@@ -35,7 +36,9 @@ async function installWallet(page: Page, wallet: ReturnType<typeof testWallet>) 
           const bridge = window as unknown as { gallerySignMessage: (bytes: number[]) => Promise<number[]> };
           return [{ signature: Uint8Array.from(await bridge.gallerySignMessage(Array.from(message))), signedMessage: message }];
         }},
-        "solana:signAndSendTransaction": { version: "1.0.0", signAndSendTransaction: async () => {
+        "solana:signAndSendTransaction": { version: "1.0.0", signAndSendTransaction: async ({ transaction }: { transaction: Uint8Array }) => {
+          const bridge = window as unknown as { gallerySendTransaction?: (wire: number[]) => Promise<number[]> };
+          if (bridge.gallerySendTransaction) return [{signature:Uint8Array.from(await bridge.gallerySendTransaction(Array.from(transaction)))}];
           throw new Error("Gallery fixture cannot send transactions");
         }},
       },
@@ -129,7 +132,18 @@ test.describe("Product gallery: wallet and creator economy", () => {
     }
     await galleryAccount(page, "gallery_reader");
     const wallet = testWallet();
-    await installWallet(page, wallet);
+    let approve!: () => void;
+    const approved = new Promise<void>(resolve => { approve = resolve; });
+    let transactionSeen = false;
+    await installWallet(page, wallet, async wire => {
+      const tx = Transaction.from(Buffer.from(wire));
+      expect(tx.feePayer?.toBase58()).toBe(wallet.address);
+      expect(tx.instructions).toHaveLength(2);
+      transactionSeen = true;
+      await approved;
+      // Sign locally with the ephemeral buyer. Never broadcast or contact a chain.
+      return wallet.sign(Array.from(tx.serializeMessage()));
+    });
     await page.request.post(backend + "/__test/long-story/true");
     await page.goto("/marketplace");
     for (const name of ["Rin", "Tao"]) {
@@ -176,5 +190,52 @@ test.describe("Product gallery: wallet and creator economy", () => {
     // Do not click Confirm payment; no transaction or entitlement is fabricated.
     const access = await (await page.request.get(backend + "/api/rehearsal/scenes/" + sid + "/access")).json();
     expect(access.payment_required).toBe(true);
+
+    // Separate, explicitly synthetic settlement scenario: real signed server quote,
+    // real transaction builder, synthetic RPC and a persisted test-only ledger.
+    await sheet.getByRole("button", { name: "Return to story" }).click();
+    await page.unroute("**/api/payments/readiness/*");
+    await page.unroute("**/api/payments/quote");
+    expect((await page.request.post(backend + "/__test/gallery-payment")).ok()).toBeTruthy();
+    await page.route(/^https:\/\/api\.devnet\.solana\.com\/?$/, async route => {
+      const headers = {"access-control-allow-origin":"*", "access-control-allow-headers":"*", "access-control-allow-methods":"POST, OPTIONS"};
+      if (route.request().method() === "OPTIONS") return route.fulfill({status:204,headers});
+      const request = route.request().postDataJSON();
+      let result: unknown;
+      if (request.method === "getGenesisHash") result = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+      else if (request.method === "getMultipleAccounts") result = {context:{slot:42}, value:request.params[0].map(() => ({data:["","base64"],owner:"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",executable:false,lamports:2039280,rentEpoch:0}))};
+      else if (request.method === "getLatestBlockhash") result = {context:{slot:42},value:{blockhash:"11111111111111111111111111111111",lastValidBlockHeight:200}};
+      else throw Error("Unexpected gallery RPC method: "+request.method);
+      return route.fulfill({headers,json:{jsonrpc:"2.0",id:request.id,result}});
+    });
+    await page.getByRole("button", { name: "Unlock story" }).click();
+    await expect(sheet.getByRole("button", { name: "Get payment quote" })).toBeEnabled();
+    const quoteResponse = page.waitForResponse(r => r.url().endsWith("/api/payments/quote") && r.request().method() === "POST");
+    await sheet.getByRole("button", { name: "Get payment quote" }).click();
+    const signedQuote = await (await quoteResponse).json();
+    expect(signedQuote.payout_lines.map((p:{amount_minor_units:number}) => p.amount_minor_units).sort((a:number,b:number)=>a-b)).toEqual([100000,450000,450000]);
+    await expect(sheet.getByRole("button",{name:"Confirm payment"})).toBeEnabled();
+    await galleryShot(page,"buyer-signed-quote");
+    await sheet.getByRole("button",{name:"Confirm payment"}).click();
+    await expect.poll(()=>transactionSeen).toBe(true);
+    await expect(sheet.getByText("Open your wallet to review and approve the transaction.")).toBeVisible();
+    await galleryShot(page,"buyer-approve-payment");
+    approve();
+    await expect(page.getByRole("status",{name:"Story access"})).toContainText("40 / 80 sentences");
+    await expect(sheet).not.toBeVisible();
+    const unlocked = await (await page.request.get(backend+"/api/rehearsal/scenes/"+sid+"/access")).json();
+    expect(unlocked).toMatchObject({free_sentence_limit:80,generated_sentences:40,payment_required:false});
+    await galleryShot(page,"buyer-story-unlocked");
+    for (const name of ["rin","tao"]) {
+      expect((await page.request.post(backend+"/api/account/logout")).ok()).toBeTruthy();
+      expect((await page.request.post(backend+"/api/account/login",{data:{username:"gallery_"+name,password:"gallery-fixture-password-2026"}})).ok()).toBeTruthy();
+      await page.goto("/characters/earnings");
+      await expect(page.getByText("1 paid story unlock",{exact:true})).toBeVisible();
+      const paid = await (await page.request.get(backend+"/api/payments/creator/earnings")).json();
+      expect(paid.paid_unlocks).toBe(1);
+      expect(paid.totals).toEqual([{mint:signedQuote.mint,amount_minor_units:450000}]);
+      expect(paid.recent_transactions).toHaveLength(1);
+      await galleryShot(page,"creator-paid-"+name);
+    }
   });
 });

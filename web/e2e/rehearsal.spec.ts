@@ -85,6 +85,7 @@ test("English mobile rehearsal → takeover → event → branch → save result
   await panel.getByRole("button", { name: /Versions/, exact: true }).click();
   const versions = panel.locator(".rh-version-list article");
   await expect(versions).toHaveCount(2);
+  if (galleryCapture) await galleryShot(page, "story-versions");
   await versions.first().locator("button").first().click();
   await expect(
     page.getByText(
@@ -111,11 +112,13 @@ test("English mobile rehearsal → takeover → event → branch → save result
   await expect(
     page.getByText("Saved as this scene’s result", { exact: false }).first(),
   ).toBeVisible();
+  if (galleryCapture) await galleryShot(page, "story-saved");
   await page.getByRole("button", { name: "Export scene", exact: true }).click();
   await panel
     .getByRole("button", { name: "Preview export", exact: true })
     .click();
   await expect(panel.locator("pre")).toContainText("I told them");
+  if (galleryCapture) await galleryShot(page, "story-export");
   const download = page.waitForEvent("download");
   await panel.getByRole("button", { name: /Download TXT/ }).click();
   expect((await download).suggestedFilename()).toMatch(/\.txt$/);

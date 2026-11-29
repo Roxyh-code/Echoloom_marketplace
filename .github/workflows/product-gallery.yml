@@ -1,7 +1,7 @@
 name: Refresh product gallery
 on:
   push:
-    branches: [docs/refresh-product-gallery]
+    branches: [docs/complete-wallet-workflow-gallery]
     paths:
       - '.github/workflows/product-gallery.yml'
       - 'web/e2e/**'
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   capture:
-    if: github.ref == 'refs/heads/docs/refresh-product-gallery'
+    if: github.ref == 'refs/heads/docs/complete-wallet-workflow-gallery'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -44,7 +44,7 @@ jobs:
         working-directory: web
       - name: Capture successful product flows
         working-directory: web
-        run: npx playwright test e2e/marketplace.spec.ts e2e/editorial-ui.spec.ts e2e/mobile-characters.spec.ts e2e/rehearsal.spec.ts --reporter=line
+        run: npx playwright test e2e/marketplace.spec.ts e2e/editorial-ui.spec.ts e2e/mobile-characters.spec.ts e2e/rehearsal.spec.ts e2e/gallery-wallet.spec.ts --reporter=line
       - name: Verify gallery has every required capture
         run: |
           .venv/bin/python - <<'PY'
@@ -54,7 +54,7 @@ jobs:
           readme = Path("README.md").read_text()
           gallery = readme.split("<!-- product-gallery:start -->", 1)[1].split("<!-- product-gallery:end -->", 1)[0]
           names = set(re.findall(r'docs/assets/screenshots/(editorial-[a-z-]+\.png)', gallery))
-          assert len(names) == 17, names
+          assert len(names) == 35, names
           for name in sorted(names):
               path = Path("web/test-results") / name
               with Image.open(path) as image:
@@ -71,7 +71,7 @@ jobs:
 
   publish-captures:
     needs: capture
-    if: github.ref == 'refs/heads/docs/refresh-product-gallery'
+    if: github.ref == 'refs/heads/docs/complete-wallet-workflow-gallery'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -86,7 +86,7 @@ jobs:
       - name: Replace only gallery PNGs on the review branch
         run: |
           set -euo pipefail
-          branch=docs/refresh-product-gallery
+          branch=docs/complete-wallet-workflow-gallery
           git fetch origin "$branch"
           test "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD)"
           python - <<'PY'
@@ -95,7 +95,7 @@ jobs:
           import shutil
           gallery = Path("README.md").read_text().split("<!-- product-gallery:start -->", 1)[1].split("<!-- product-gallery:end -->", 1)[0]
           paths = set(re.findall(r'docs/assets/screenshots/editorial-[a-z-]+\.png', gallery))
-          assert len(paths) == 17
+          assert len(paths) == 35
           for relative in sorted(paths):
               dest = Path(relative)
               source = Path("/tmp/echoloom-gallery") / dest.name

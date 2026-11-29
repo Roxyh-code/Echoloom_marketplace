@@ -261,6 +261,12 @@ test("owned published character appears once, opens public detail and supports l
     await expect(page.getByRole("heading", {name:"hazelcreator"})).toBeVisible();
     await expect(page.getByRole("button", {name:"Sign out"})).toBeVisible();
     await galleryShot(page, "account");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await galleryShot(page, "account-sign-in");
+    await page.getByRole("button", { name: /New to Echoloom\? Create account/ }).click();
+    await expect(page.getByRole("heading", { name: "Create account" })).toBeVisible();
+    await galleryShot(page, "account-register");
   } else await page.screenshot({path:"test-results/editorial-creator-earnings.png",fullPage:false});
 });
 
@@ -511,6 +517,8 @@ test("any public Marketplace scene is metered by sentences, not by the number of
   await expect(page.getByText("Saved as this scene’s result", { exact: false }).first()).toBeVisible();
   await page.goto("/rehearsal");
   const card = page.locator(".rh-scene-card").filter({ hasText: "Mira & Rowan" });
+  await expect(card).toBeVisible();
+  if (galleryCapture) await galleryShot(page, "my-stories");
   await card.locator(".rh-card-open").click();
   await expect(page.getByText("Saved as this scene’s result", { exact: false }).first()).toBeVisible();
 });

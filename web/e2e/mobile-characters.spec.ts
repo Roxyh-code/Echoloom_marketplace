@@ -62,6 +62,7 @@ test("mobile character entry → profile + portrait → edit → refine → port
   await expect(
     panel.getByRole("button", { name: "Apply these changes" }),
   ).toBeVisible();
+  if (galleryCapture) await galleryShot(page, "character-refine");
   await panel.getByRole("button", { name: "Apply these changes" }).click();
   await expect(panel).not.toBeVisible();
   await page.getByRole("button", { name: /Edit portrait/ }).click();
@@ -74,6 +75,7 @@ test("mobile character entry → profile + portrait → edit → refine → port
   await expect(
     panel.getByRole("button", { name: "Use this portrait" }),
   ).toHaveCount(1);
+  if (galleryCapture) await galleryShot(page, "portrait-versions");
   await panel.getByRole("button", { name: "Use this portrait" }).click();
   await expect(
     panel.getByRole("button", { name: "Selected", exact: true }),

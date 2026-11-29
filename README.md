@@ -18,22 +18,33 @@
 <!-- product-gallery:start -->
 ## Product gallery
 
-From discovery to a published character, a directed story and the creator economy.
+Follow the creator and reader journeys: build a character, publish and monetize it, cast characters in a story, direct and save scenes, then connect a reader wallet to review an unlock.
 
 ### 01 · Discover & account
 
 <table>
   <tr>
     <td align="center"><a href="docs/assets/screenshots/editorial-marketplace.png"><img src="docs/assets/screenshots/editorial-marketplace.png" alt="Discover published characters" width="240" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-account.png"><img src="docs/assets/screenshots/editorial-account.png" alt="Manage your account" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-account-sign-in.png"><img src="docs/assets/screenshots/editorial-account-sign-in.png" alt="Sign in" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-account-register.png"><img src="docs/assets/screenshots/editorial-account-register.png" alt="Create an account" width="240" /></a></td>
   </tr>
   <tr>
     <td align="center"><b>Discover published characters</b></td>
+    <td align="center"><b>Sign in</b></td>
+    <td align="center"><b>Create an account</b></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-account.png"><img src="docs/assets/screenshots/editorial-account.png" alt="Manage your account" width="240" /></a></td>
+  </tr>
+  <tr>
     <td align="center"><b>Manage your account</b></td>
   </tr>
 </table>
 
-### 02 · Create a character
+### 02 · Create & customize a character
 
 <table>
   <tr>
@@ -48,7 +59,20 @@ From discovery to a published character, a directed story and the creator econom
   </tr>
 </table>
 
-### 03 · Enrich the character
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-character-edit-sheet.png"><img src="docs/assets/screenshots/editorial-character-edit-sheet.png" alt="Edit a profile" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-character-refine.png"><img src="docs/assets/screenshots/editorial-character-refine.png" alt="Refine with AI" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-portrait-versions.png"><img src="docs/assets/screenshots/editorial-portrait-versions.png" alt="Choose a portrait version" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Edit a profile</b></td>
+    <td align="center"><b>Refine with AI</b></td>
+    <td align="center"><b>Choose a portrait version</b></td>
+  </tr>
+</table>
+
+### 03 · Research & voice
 
 <table>
   <tr>
@@ -63,52 +87,124 @@ From discovery to a published character, a directed story and the creator econom
   </tr>
 </table>
 
-### 04 · Publish & cast
+### 04 · Publish a character
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/screenshots/editorial-listing-management.png"><img src="docs/assets/screenshots/editorial-listing-management.png" alt="Manage public listing" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-publish-form.png"><img src="docs/assets/screenshots/editorial-publish-form.png" alt="Prepare a public listing" width="240" /></a></td>
     <td align="center"><a href="docs/assets/screenshots/editorial-public-listing.png"><img src="docs/assets/screenshots/editorial-public-listing.png" alt="Published character" width="240" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-cast.png"><img src="docs/assets/screenshots/editorial-cast.png" alt="Cast two characters" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-listing-management.png"><img src="docs/assets/screenshots/editorial-listing-management.png" alt="Manage public listing" width="240" /></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Manage public listing</b></td>
+    <td align="center"><b>Prepare a public listing</b></td>
     <td align="center"><b>Published character</b></td>
-    <td align="center"><b>Cast two characters</b></td>
+    <td align="center"><b>Manage public listing</b></td>
   </tr>
 </table>
 
-### 05 · Direct a story
+### 05 · Creator wallet & monetization
 
 <table>
   <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-creator-wallet-connect.png"><img src="docs/assets/screenshots/editorial-creator-wallet-connect.png" alt="Connect payout wallet" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-creator-wallet-verified.png"><img src="docs/assets/screenshots/editorial-creator-wallet-verified.png" alt="Verify wallet ownership" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-monetization-opt-in.png"><img src="docs/assets/screenshots/editorial-monetization-opt-in.png" alt="Enable 45% creator earnings" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Connect payout wallet</b></td>
+    <td align="center"><b>Verify wallet ownership</b></td>
+    <td align="center"><b>Enable 45% creator earnings</b></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-monetization-published.png"><img src="docs/assets/screenshots/editorial-monetization-published.png" alt="Publish with earnings enabled" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-creator-earnings-enabled.png"><img src="docs/assets/screenshots/editorial-creator-earnings-enabled.png" alt="Creator earnings dashboard" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Publish with earnings enabled</b></td>
+    <td align="center"><b>Creator earnings dashboard</b></td>
+  </tr>
+</table>
+
+### 06 · Cast & direct a story
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-cast.png"><img src="docs/assets/screenshots/editorial-cast.png" alt="Cast two characters" width="240" /></a></td>
     <td align="center"><a href="docs/assets/screenshots/editorial-story-setup.png"><img src="docs/assets/screenshots/editorial-story-setup.png" alt="Set the scene" width="240" /></a></td>
     <td align="center"><a href="docs/assets/screenshots/editorial-voiced-reader.png"><img src="docs/assets/screenshots/editorial-voiced-reader.png" alt="Read with voice controls" width="240" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-story-directions.png"><img src="docs/assets/screenshots/editorial-story-directions.png" alt="Explore other directions" width="240" /></a></td>
   </tr>
   <tr>
+    <td align="center"><b>Cast two characters</b></td>
     <td align="center"><b>Set the scene</b></td>
     <td align="center"><b>Read with voice controls</b></td>
-    <td align="center"><b>Explore other directions</b></td>
   </tr>
 </table>
-
-### 06 · Save & unlock
 
 <table>
   <tr>
-    <td align="center"><a href="docs/assets/screenshots/editorial-story-review.png"><img src="docs/assets/screenshots/editorial-story-review.png" alt="Review and save" width="240" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-story-unlock.png"><img src="docs/assets/screenshots/editorial-story-unlock.png" alt="Unlock more sentences" width="240" /></a></td>
-    <td align="center"><a href="docs/assets/screenshots/editorial-creator-earnings.png"><img src="docs/assets/screenshots/editorial-creator-earnings.png" alt="Creator earnings" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-intervention.png"><img src="docs/assets/screenshots/editorial-story-intervention.png" alt="Intervene in the story" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-directions.png"><img src="docs/assets/screenshots/editorial-story-directions.png" alt="Explore other directions" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-versions.png"><img src="docs/assets/screenshots/editorial-story-versions.png" alt="Manage story versions" width="240" /></a></td>
   </tr>
   <tr>
-    <td align="center"><b>Review and save</b></td>
-    <td align="center"><b>Unlock more sentences</b></td>
-    <td align="center"><b>Creator earnings</b></td>
+    <td align="center"><b>Intervene in the story</b></td>
+    <td align="center"><b>Explore other directions</b></td>
+    <td align="center"><b>Manage story versions</b></td>
   </tr>
 </table>
 
-<p><small>Actual browser captures of the mobile application in an isolated test environment. Screens illustrate representative steps across test scenarios; AI profiles, portrait illustrations, research sources and voice responses are deterministic fixtures, not live provider results. Checkout remains disabled in this environment; earnings are not fabricated. <a href="docs/PRODUCT_GALLERY.md">Capture and live-provider verification guide</a>.</small></p>
+### 07 · Save, revisit & export
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-review.png"><img src="docs/assets/screenshots/editorial-story-review.png" alt="Review a scene" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-saved.png"><img src="docs/assets/screenshots/editorial-story-saved.png" alt="Save the scene result" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-my-stories.png"><img src="docs/assets/screenshots/editorial-my-stories.png" alt="Reopen saved stories" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Review a scene</b></td>
+    <td align="center"><b>Save the scene result</b></td>
+    <td align="center"><b>Reopen saved stories</b></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-export.png"><img src="docs/assets/screenshots/editorial-story-export.png" alt="Preview and export text" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Preview and export text</b></td>
+  </tr>
+</table>
+
+### 08 · Reader wallet & unlock
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-story-unlock.png"><img src="docs/assets/screenshots/editorial-story-unlock.png" alt="Reach the 40-sentence allowance" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-buyer-wallet-connect.png"><img src="docs/assets/screenshots/editorial-buyer-wallet-connect.png" alt="Connect buyer wallet" width="240" /></a></td>
+    <td align="center"><a href="docs/assets/screenshots/editorial-buyer-wallet-verified.png"><img src="docs/assets/screenshots/editorial-buyer-wallet-verified.png" alt="Verify buyer wallet" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Reach the 40-sentence allowance</b></td>
+    <td align="center"><b>Connect buyer wallet</b></td>
+    <td align="center"><b>Verify buyer wallet</b></td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/screenshots/editorial-buyer-quote-preview.png"><img src="docs/assets/screenshots/editorial-buyer-quote-preview.png" alt="Review payment quote · UI fixture" width="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Review payment quote · UI fixture</b></td>
+  </tr>
+</table>
+
+<p><small>Actual mobile browser captures in isolated test scenarios. AI profiles, portrait artwork, research and voice responses use deterministic fixtures. Wallet connection uses an ephemeral Wallet Standard test wallet with real Ed25519 challenge signatures verified by the application backend; creator monetization and zero earnings are persisted in the test database. The quote-review screen uses a UI-only response fixture, not a valid signed payment authorization. Chain checkout remains disabled for captures; no paid unlock, transaction receipt or earnings are fabricated. <a href="docs/PRODUCT_GALLERY.md">Capture and live-provider verification guide</a>.</small></p>
 <!-- product-gallery:end -->
 
 > **Project status:** Local hackathon prototype. Character creation, autonomous web research, persistent voice selection, on-demand story audio, publishing, interactive rehearsal, wallet verification, signed checkout and earnings reporting are implemented. Standard CI passed for the research and voice integrations. Live provider acceptance, full local-validator execution and live Devnet settlement remain separate checks. Research, voice synthesis and payments are opt-in server features.

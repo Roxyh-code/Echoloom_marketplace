@@ -3,8 +3,29 @@ on:
   push:
     branches: [main, migration/stage1-extraction]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
+  gallery-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify every README gallery image exists in this commit
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          text = Path("README.md").read_text(encoding="utf-8")
+          gallery = text.split("<!-- product-gallery:start -->", 1)[1].split("<!-- product-gallery:end -->", 1)[0]
+          paths = sorted(set(re.findall(r'docs/assets/screenshots/editorial-[a-z-]+\.png', gallery)))
+          assert paths, "No gallery image references found"
+          missing = [p for p in paths if not Path(p).is_file()]
+          invalid = [p for p in paths if Path(p).is_file() and (Path(p).stat().st_size <= 1024 or Path(p).read_bytes()[:8] != bytes.fromhex("89504e470d0a1a0a"))]
+          if missing or invalid:
+              raise SystemExit("Missing gallery images: " + repr(missing) + "\nInvalid gallery PNGs: " + repr(invalid))
+          print(f"All {len(paths)} README gallery PNGs exist in this commit.")
+          PY
+
   backend:
     runs-on: ubuntu-latest
     steps:

@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     story_max_context_tokens: int = Field(24000, ge=6000, le=64000)
 
     # Off by default for baseline comparison and existing deployments.
+    rehearsal_director_enabled: bool = False
+    rehearsal_director_timeout_seconds: float = Field(15, ge=1, le=60)
     rehearsal_consistency_enabled: bool = False
     rehearsal_quality_timeout_seconds: float = Field(150, ge=60, le=300)
 

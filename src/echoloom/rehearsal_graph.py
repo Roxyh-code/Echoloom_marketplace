@@ -8,7 +8,8 @@ from langgraph.graph import END, START, StateGraph
 
 from .providers import ProviderError
 from .rehearsal_domain import bind_role_context, context, validate_performance
-from .rehearsal_schema import ConsistencyReview
+from .rehearsal_schema import ConsistencyReview, DirectorPlan
+from .rehearsal_director import director_messages, eligible, writer_messages
 
 logger = logging.getLogger("echoloom.ai")
 
@@ -25,6 +26,8 @@ class RehearsalState(TypedDict, total=False):
     quality_status: str
     memory_experiment: dict[str, Any]
     memory_context: dict[str, Any]
+    director_plan: dict[str, Any] | None
+    director_status: str
 
 
 def _strings(value):
@@ -63,6 +66,8 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
         used = json.loads(messages[-1]["content"]).get("memories", [])
         return {
             "messages": messages,
+            "director_plan": None,
+            "director_status": "disabled" if not settings.rehearsal_director_enabled else "skipped",
             "memory_context": state.get(
                 "memory_context", {"status": "disabled", "items": []}
             )
@@ -87,6 +92,27 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
             )
         }
 
+    def after_prepare(state: RehearsalState):
+        if settings.rehearsal_director_enabled and eligible(state["messages"]):
+            return "direct_scene"
+        return "generate_performance"
+
+    def direct_scene(state: RehearsalState):
+        # Director advice is optional. Never block a normal continuation on it.
+        try:
+            messages = director_messages(bind_role_context(state["messages"]))
+            check_budget(messages)
+            plan = DirectorPlan.model_validate(text_provider.rehearsal_director(messages))
+            if not plan.intervene:
+                return {"director_status": "no_intervention", "director_plan": None}
+            advice = plan.model_dump(mode="json")
+            check_budget(writer_messages(bind_role_context(state["messages"]), advice))
+        except (ProviderError, ValueError) as exc:
+            logger.info("kind=rehearsal_director status=degraded error_type=%s", type(exc).__name__)
+            return {"director_status": "degraded", "director_plan": None}
+        logger.info("kind=rehearsal_director status=advised")
+        return {"director_status": "advised", "director_plan": advice}
+
     def generate_performance(state: RehearsalState):
         # Quality mode: one attempt, no nested format-repair or SDK retry loop.
         method = (
@@ -95,7 +121,11 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
             else text_provider.rehearsal
         )
         return {
-            "performance": method(bind_role_context(state["messages"])).model_dump(
+            "performance": method(
+                writer_messages(
+                    bind_role_context(state["messages"]), state.get("director_plan")
+                )
+            ).model_dump(
                 mode="json"
             )
         }
@@ -241,6 +271,7 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
     builder = StateGraph(RehearsalState)
     builder.add_node("prepare_context", prepare_context)
     builder.add_node("generate_performance", generate_performance)
+    builder.add_node("direct_scene", direct_scene)
     builder.add_node("validate_output", validate_output)
     builder.add_node("review_consistency", review_consistency)
     builder.add_node("repair_performance", repair_performance)
@@ -250,7 +281,12 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
         builder.add_edge("retrieve_memory", "prepare_context")
     else:
         builder.add_edge(START, "prepare_context")
-    builder.add_edge("prepare_context", "generate_performance")
+    builder.add_conditional_edges(
+        "prepare_context",
+        after_prepare,
+        {"direct_scene": "direct_scene", "generate_performance": "generate_performance"},
+    )
+    builder.add_edge("direct_scene", "generate_performance")
     builder.add_edge("generate_performance", "validate_output")
     builder.add_conditional_edges(
         "validate_output",

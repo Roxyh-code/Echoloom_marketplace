@@ -1,0 +1,11 @@
+# Lightweight narrative director — experimental
+
+## DIR.01 — Implement the optional director
+Set `REHEARSAL_DIRECTOR_ENABLED=true` in the server .env and restart the backend. It is off by default. Prepared demos bypass live generation. Use a custom rehearsal with at least two completed segments, then ordinary Continue. Existing user takeover or explicit new events bypass the director.
+
+LangGraph runs a single optional planning call before generation on eligible continuations. The director may abstain or suggest one modest objective and up to three beats. Advice is not canon, never directly mutates state, and is excluded from reviewer evidence. The writer retains existing rules and author control. Provider/schema/budget failures degrade to ordinary generation. There is no extra director retry. This is a bounded LLM planning node, not an autonomous character-agent system. No database migration or UI changes.
+
+The initial gate only checks eligibility; it does not predict stagnation without a model call. Every eligible continuation incurs one extra director request even if the director abstains. Status is recorded in the graph checkpoint; no new public API fields. Provider timeout is configurable, default 15 seconds. No change to the consistency review flag.
+
+## DIR.02 — Evaluate director ON/OFF
+Run a paired offline experiment using identical setup, characters, initial history and scripted user inputs. Compare progression, repeated conflict, preservation of character/author constraints, token and latency overhead, and intervention rate. Include naturally slow but valid scenes and independently review outputs blind to variant. Do not use the director's own decision as ground truth. Record failures and avoid claiming effectiveness from mocked tests. No paid calls in ordinary CI; live comparison is a separate follow-up.

@@ -19,7 +19,7 @@ from narrative_judge import RUBRIC_VERSION, StoryRating, TurnRating, judge_messa
 from langgraph.checkpoint.memory import InMemorySaver
 
 ROOT = Path(__file__).resolve().parent
-LIMIT = 150
+LIMIT = 162
 VARIANTS = ("OFF", "V2", "V3")
 
 
@@ -52,10 +52,10 @@ class Meter:
                     value = Performance(blocks=[{"type": "narration", "text": "They consider their options."}])
                 else:
                     data = json.loads(messages[-1]["content"])
-                    value = StoryRating(turns=[TurnRating(turn=t["turn"], progression=1,
-                                        repetition_severity=0, pacing=1, constraint_violation=False,
-                                        evidence=t["blocks"][0]["text"][:100],
-                                        reason="Mock only") for t in data["turns"]], summary="Mock only")
+                    value = StoryRating(turns=[TurnRating(
+                        turn=data["turn"], development="texture", redundancy="none",
+                        pace="adequate", constraint_violation=False,
+                        evidence_ref=data["candidate_blocks"][0]["ref"], reason="Mock only")])
             else:
                 response = self.client.chat.completions.create(
                     model=self.settings.llm_model, messages=messages,
@@ -199,8 +199,8 @@ def judge_batch(meter, story):
 def judge(meter, story):
     rated, errors = [], []
     turns = story["turns"]
-    for start in range(0, len(turns), 3):
-        batch = dict(story, turns=turns[start:start+3], prior_turns=turns[:start])
+    for start in range(len(turns)):
+        batch = dict(story, turns=turns[start:start+1], prior_turns=turns[:start])
         try:
             result = judge_batch(meter, batch)
             rated.extend(result["turns"])
@@ -272,6 +272,7 @@ def summarize(stories, ratings, mapping, turns):
             "any_redundancy_rate": sum(r["repetition_severity"] > 0 for r in rated) / n if n else None,
             "mean_repetition_severity": sum(r["repetition_severity"] for r in rated) / n if n else None,
             "pacing_mean": sum(r["pacing"] for r in rated) / n if n else None,
+            "pacing_normalized_count": sum(r.get("pacing_normalized", False) for r in rated),
             "progression_histogram": {str(i): sum(r["progression"] == i for r in rated) for i in range(5)},
             "constraint_violation_rate": sum(r["constraint_violation"] for r in rated) / n if n else None,
             "mean_longest_repetition_streak": sum(longest) / len(longest) if longest else None,

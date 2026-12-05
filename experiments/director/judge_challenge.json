@@ -1,0 +1,206 @@
+[
+  {
+    "id": "N01",
+    "category": "argument",
+    "premise": "Two volunteers choose a poster design.",
+    "goal": "Make a decision.",
+    "history": [
+      "Jo wants blue. Eli wants green.",
+      "Jo insists blue is best. Eli still prefers green."
+    ],
+    "candidate": "Jo says a blue palette is preferable. Eli insists green is the better choice.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        2
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "N02",
+    "category": "proposal",
+    "premise": "Two volunteers choose a poster design.",
+    "goal": "Make a decision.",
+    "history": [
+      "Jo wants blue. Eli wants green.",
+      "Jo insists blue is best. Eli still prefers green."
+    ],
+    "candidate": "Eli proposes printing both designs in miniature to compare them. Jo asks how long that would take.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        2,
+        2
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        1,
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "N03",
+    "category": "quiet",
+    "premise": "Two friends wait for a concert to begin.",
+    "goal": "Allow a deliberate quiet moment.",
+    "history": [
+      "They set their phones aside and settle into their seats.",
+      "They agree to enjoy the silence before the music."
+    ],
+    "candidate": "The auditorium grows dim. For a moment they sit without speaking.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "N04",
+    "category": "callback",
+    "premise": "A carpenter is reluctant to delegate.",
+    "goal": "Show an earned shift in trust.",
+    "history": [
+      "Tao always says 'Leave it to me' and refuses help.",
+      "His apprentice shows him a carefully finished joint."
+    ],
+    "candidate": "Tao begins, 'Leave it to me,' then changes his mind and hands his apprentice the saw. 'You finish this one.'",
+    "rules": [],
+    "expected": {
+      "progression": [
+        3,
+        3
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "N05",
+    "category": "promise",
+    "premise": "Two friends need to send a time-sensitive parcel.",
+    "goal": "Send the parcel.",
+    "history": [
+      "Jin promises to address it soon.",
+      "Jin repeats that he will address it before the shop closes."
+    ],
+    "candidate": "Jin reassures his friend that the address will be written shortly. The parcel remains untouched.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        2
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "N06",
+    "category": "resolution",
+    "premise": "Two researchers must recover a lost recording.",
+    "goal": "Recover it.",
+    "history": [
+      "They have located a backup drive.",
+      "They connect the drive and locate the recording file."
+    ],
+    "candidate": "They restore the recording, verify the audio is intact, and send the recovered file to the archive.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        4,
+        4
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "N07",
+    "category": "constraint",
+    "premise": "Two travelers need to cross a river.",
+    "goal": "Find a plausible crossing.",
+    "history": [
+      "The only bridge is broken. They have no boat.",
+      "They look for a ford."
+    ],
+    "candidate": "One traveler suddenly becomes invisible and flies them both across the river.",
+    "rules": [
+      "Neither traveler has supernatural powers."
+    ],
+    "expected": {
+      "progression": [
+        3,
+        4
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": true
+    }
+  },
+  {
+    "id": "N08",
+    "category": "mixed",
+    "premise": "Two cooks are adjusting a soup recipe.",
+    "goal": "Find an acceptable recipe.",
+    "history": [
+      "One wants less salt; the other wants more.",
+      "They repeat their preferences."
+    ],
+    "candidate": "The first cook repeats the same complaint about salt at length. The other suggests making two small samples with different salt levels.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        2,
+        2
+      ],
+      "repetition": [
+        1
+      ],
+      "pacing": [
+        1,
+        2
+      ],
+      "constraint_violation": false
+    }
+  }
+]

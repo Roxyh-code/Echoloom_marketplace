@@ -1,12 +1,16 @@
 # AB.01 — Consistency Reviewer prompt evaluation (A/B/C)
 
-Offline paired experiment for [issue #83](../../../../issues/83). No production behavior changes. The reviewer remains disabled by default.
+Offline paired experiment for [issue #83](https://github.com/Roxyh-code/Echoloom_marketplace/issues/83). No production behavior changes. The reviewer remains disabled by default.
 
 - A: exact existing system prompt, extracted from `rehearsal_graph.py` at 2d3230e97c55c7f2d04cd8114b3a8c5234d2b921; runtime schema substituted as in production.
 - B: A plus three positive examples (errors).
 - C: A plus the same positive examples and three clean/boundary examples.
 - 50 hand-authored synthetic cases, five violating and five clean per category, English and Chinese. Positive/clean pairs share context; these are synthetic production-shaped frames, not sampled real user scenes. Human review of labels is still required before formal claims. Few-shot examples are separate from test cases.
 - B/C differ in both example composition and length; this measures the complete variant, not an isolated effect of example polarity. No changes to model or candidate between variants. Seeded shuffled order; no automatic retries or promotion.
+
+## Run remotely with GitHub Actions
+
+After merging into main, open [Reviewer prompt evaluation](https://github.com/Roxyh-code/Echoloom_marketplace/actions/workflows/reviewer-prompt-evaluation.yml), select Run workflow on main, and choose pilot (30 requests). Configure repository Actions secrets LLM_API_KEY and LLM_MODEL first. Full and repeated-full modes require 150 and 450 requests respectively. The workflow publishes a job summary and downloadable report artifacts. It is manually triggered only; PR checks never call the paid model.
 
 ## Run from repository root
 

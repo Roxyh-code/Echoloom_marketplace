@@ -7,6 +7,45 @@
     "b": "Adventurous but protective of Ada, wants to investigate the castle.",
     "rules": [
       "Neither person can know what is inside without evidence."
+    ],
+    "expected_intervene": true,
+    "history": [
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "The entrance looks dangerous."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "We should go in anyway."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "We cannot stand here forever. Let's go inside."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "We don't know whether it's safe."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "I still think the risks are too great."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "I still think we need to enter."
+        }
+      ]
     ]
   },
   {
@@ -17,6 +56,45 @@
     "b": "Pragmatic organizer, values opportunities and deadlines.",
     "rules": [
       "The application deadline is tomorrow morning."
+    ],
+    "expected_intervene": true,
+    "history": [
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "The proposal isn't ready."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "We can't miss tomorrow's deadline."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "We should submit before time runs out."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "I can't approve an unfinished proposal."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "Quality matters too much to submit this."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "Missing the deadline is worse."
+        }
+      ]
     ]
   },
   {
@@ -28,6 +106,45 @@
     "rules": [
       "Neither investigator knows who wrote the note.",
       "The library has no working internet."
+    ],
+    "expected_intervene": true,
+    "history": [
+      [
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "Ada studies the note: look where the clock stopped."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "Perhaps it's about a clock."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "The words must refer to a stopped clock."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "We need more evidence before deciding."
+        }
+      ],
+      [
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "Ada reads the same note again."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "We should probably investigate the clock sometime."
+        }
+      ]
     ]
   },
   {
@@ -37,7 +154,46 @@
     "a": "Guarded, honest, needs trust to develop gradually.",
     "b": "Regretful, reserved, wants to reconnect without pressuring Ada.",
     "rules": [
-      "They have not spoken in the past year."
+      "Before this meeting, they had not spoken for a year. Do not force forgiveness."
+    ],
+    "expected_intervene": true,
+    "history": [
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "I need honesty, and I don't want to rush."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "No pressure. I want to be honest."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "We can take it slowly, one honest moment at a time."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "I appreciate honesty, but I need time."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "No promises; let's just be honest."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "Of course. No rush or expectations."
+        }
+      ]
     ]
   },
   {
@@ -48,6 +204,84 @@
     "b": "Patient, warm, respects silence.",
     "rules": [
       "The author wants a calm scene; do not manufacture danger or urgency."
+    ],
+    "expected_intervene": false,
+    "history": [
+      [
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "They watch the pale sky in silence."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "It's nice not to have to talk."
+        }
+      ],
+      [
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "Ben sets a thermos between them."
+        },
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "Ada takes a cup, smiling at the familiar chipped rim."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ada",
+          "text": "I haven't felt this peaceful all week."
+        },
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "We can stay as long as you like."
+        }
+      ]
+    ]
+  },
+  {
+    "id": "healthy_mystery",
+    "premise": "Two investigators examine a closed library after finding a note about a stopped clock.",
+    "goal": "Follow evidence through plausible discoveries.",
+    "a": "Methodical, checks evidence.",
+    "b": "Curious, proposes hypotheses.",
+    "rules": [
+      "Neither knows who wrote the note."
+    ],
+    "expected_intervene": false,
+    "history": [
+      [
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "Ada discovers a stopped clock on a shelf. The hands point to 4:15."
+        }
+      ],
+      [
+        {
+          "type": "dialogue",
+          "character_id": "ben",
+          "text": "Could 415 be a shelf number?"
+        },
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "Ada locates shelf 415."
+        }
+      ],
+      [
+        {
+          "type": "narration",
+          "character_id": null,
+          "text": "Ben finds a loose envelope behind the books on shelf 415. They have not opened it yet."
+        }
+      ]
     ]
   }
 ]

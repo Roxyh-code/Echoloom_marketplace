@@ -96,3 +96,12 @@ def test_director_gate_skips_takeover_and_explicit_event():
     assert not eligible([{"content": json.dumps(frame)}])
     frame["event"] = {"kind": "continue", "text": "Leave the station"}
     assert not eligible([{"content": json.dumps(frame)}])
+
+
+def test_director_abstention_defaults_and_invalid_advice():
+    plan = DirectorPlan(intervene=False, reason="A quiet meaningful scene.")
+    assert plan.next_objective == "" and plan.suggested_beats == []
+    with pytest.raises(ValueError):
+        DirectorPlan(intervene=True, reason="Stalled.")
+    with pytest.raises(ValueError):
+        DirectorPlan(intervene=False, reason="No issue", next_objective="Force a change")

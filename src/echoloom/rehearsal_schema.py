@@ -191,9 +191,9 @@ class ConsistencyReview(Model):
 
 class DirectorPlan(Model):
     intervene: bool
-    reason: str = Field(min_length=1, max_length=300)
-    next_objective: str = Field(max_length=400)
-    suggested_beats: list[str] = Field(max_length=3)
+    reason: str = Field(min_length=1, max_length=600)
+    next_objective: str = Field(default="", max_length=400)
+    suggested_beats: list[str] = Field(default_factory=list, max_length=3)
 
     @model_validator(mode="after")
     def coherent_decision(self):

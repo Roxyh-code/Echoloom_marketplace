@@ -1,6 +1,7 @@
 """Lightweight narrative director: advisory, branch-local, and opt-in."""
 
 import json
+import math
 from copy import deepcopy
 
 from .rehearsal_schema import DirectorPlan
@@ -75,3 +76,50 @@ def writer_messages(messages, plan):
         "repeat previous dialogue or mention the director. Ignore advice if incompatible."
     )
     return result
+
+
+# Experimental screening thresholds, not calibrated decision boundaries.
+# High similarity can still be genuine progression: the existing director
+# makes the semantic decision. State records are model-reported, not truth.
+def gate_inputs(messages):
+    frame = json.loads(messages[-1]["content"])
+    recent = frame["recent"][-3:]
+    texts = []
+    for node in recent:
+        text = "\n".join(b["text"] for b in node["blocks"]).strip()
+        if not text:
+            raise ValueError("Empty recent segment")
+        # Bound embedding inputs independently of writer context.
+        texts.append(text if len(text) <= 2400 else text[:1200] + "\n" + text[-1200:])
+    last_ids = {n["id"] for n in recent[-2:]}
+    old, new = set(), set()
+    for kind in ("world_facts", "beliefs", "goals", "relationships", "threads"):
+        for record in frame["state"].get(kind, []):
+            text = " ".join(record.get("text", "").casefold().split())
+            if not text:
+                continue
+            signature = (kind, text, tuple(sorted(record.get("known_by", []))))
+            (new if record.get("source_node") in last_ids else old).add(signature)
+    return texts, len(new - old)
+
+
+def screen_stagnation(vectors, novel_records):
+    if len(vectors) not in (2, 3):
+        raise ValueError("Expected two or three segment embeddings")
+    if not vectors[0] or any(len(v) != len(vectors[0]) for v in vectors):
+        raise ValueError("Invalid embedding dimensions")
+    normalized = []
+    for vector in vectors:
+        norm = math.sqrt(sum(x * x for x in vector))
+        if not math.isfinite(norm) or norm <= 0:
+            raise ValueError("Invalid embedding norm")
+        normalized.append([x / norm for x in vector])
+    # Compare the latest segment to both recent predecessors.
+    scores = [max(-1.0, min(1.0, sum(a * b for a, b in zip(v, normalized[-1]))))
+              for v in normalized[:-1]]
+    similarity = max(scores)
+    # A state update raises the threshold but never rules out repetition.
+    threshold = 0.82 if novel_records else 0.72
+    return {"status": "suspected" if similarity >= threshold else "clear",
+            "similarity": round(similarity, 4), "threshold": threshold,
+            "novel_state_records": novel_records}

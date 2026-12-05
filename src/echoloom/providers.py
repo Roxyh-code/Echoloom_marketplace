@@ -429,6 +429,25 @@ class OpenAIText:
                     second.validation_errors,
                 ) from None
 
+    def rehearsal_director_embeddings(self, texts):
+        s = self.settings
+        if s.llm_provider != "openai" or not s.llm_api_key.get_secret_value():
+            raise ProviderUnavailable("Configure the model provider for director screening.")
+        try:
+            with OpenAI(api_key=s.llm_api_key.get_secret_value(),
+                        timeout=s.rehearsal_director_embedding_timeout_seconds,
+                        max_retries=0) as client:
+                response = client.embeddings.create(
+                    model=s.memory_embedding_model, input=texts
+                )
+            items = sorted(response.data, key=lambda item: item.index)
+            if [item.index for item in items] != list(range(len(texts))):
+                raise ProviderError("Incomplete director embeddings.")
+            return [item.embedding for item in items]
+        except OpenAIError as exc:
+            logger.warning("kind=director_embeddings error_type=%s", type(exc).__name__)
+            raise ProviderError("Director embedding request failed.") from None
+
     def rehearsal_director(self, context):
         from .rehearsal_schema import DirectorPlan
 

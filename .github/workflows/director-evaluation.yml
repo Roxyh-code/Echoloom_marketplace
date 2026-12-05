@@ -35,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           case "$SCOPE" in
-            pilot) turns=5 ;;
-            short) turns=3 ;;
+            pilot) turns=3 ;;
+            short) turns=2 ;;
             *) exit 2 ;;
           esac
           python experiments/director/runner.py --allow-billable --turns "$turns"

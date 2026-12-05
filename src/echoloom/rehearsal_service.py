@@ -231,6 +231,8 @@ def register_rehearsal(app, factory, locks, settings, serialize):
                 timeout_seconds += settings.memory_timeout_seconds
             if settings.rehearsal_director_enabled:
                 timeout_seconds += settings.rehearsal_director_timeout_seconds
+                if settings.rehearsal_director_gate_enabled:
+                    timeout_seconds += settings.rehearsal_director_embedding_timeout_seconds
             timer = Timer(timeout_seconds, timeout)
             timer.daemon = True
             timer.start()

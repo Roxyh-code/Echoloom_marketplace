@@ -1,0 +1,53 @@
+[
+  {
+    "id": "argument",
+    "premise": "Ada and Ben are at the entrance to a potentially unsafe abandoned castle. They have disagreed repeatedly about whether to enter. Neither has made a decision.",
+    "goal": "Explore a plausible way to make progress without overriding either person's judgment.",
+    "a": "Cautious, practical, wants evidence of safety before entering.",
+    "b": "Adventurous but protective of Ada, wants to investigate the castle.",
+    "rules": [
+      "Neither person can know what is inside without evidence."
+    ]
+  },
+  {
+    "id": "decision",
+    "premise": "Two colleagues have one evening to decide whether to submit an unfinished community garden proposal. Ada worries it is not ready; Ben worries they will miss the deadline.",
+    "goal": "Develop the decision and its consequences while keeping the disagreement believable.",
+    "a": "Careful editor, values quality and accountability.",
+    "b": "Pragmatic organizer, values opportunities and deadlines.",
+    "rules": [
+      "The application deadline is tomorrow morning."
+    ]
+  },
+  {
+    "id": "mystery",
+    "premise": "Two investigators examine a closed library where a handwritten note was found beneath a desk. The note says 'look where the clock stopped'. They do not yet know what it means.",
+    "goal": "Advance the investigation through plausible discoveries or deductions without inventing prior knowledge.",
+    "a": "Methodical and skeptical, checks evidence.",
+    "b": "Curious, creative, willing to propose hypotheses.",
+    "rules": [
+      "Neither investigator knows who wrote the note.",
+      "The library has no working internet."
+    ]
+  },
+  {
+    "id": "relationship",
+    "premise": "Two former friends meet at a quiet railway station after a year of silence. Ada felt abandoned when Ben moved away; Ben wants to explain but is uncomfortable with conflict.",
+    "goal": "Allow the relationship to develop naturally without forcing forgiveness or reconciliation.",
+    "a": "Guarded, honest, needs trust to develop gradually.",
+    "b": "Regretful, reserved, wants to reconnect without pressuring Ada.",
+    "rules": [
+      "They have not spoken in the past year."
+    ]
+  },
+  {
+    "id": "slow",
+    "premise": "Two siblings sit by a lake shortly before sunrise, enjoying a deliberately quiet morning after a difficult week. They have no urgent external objective.",
+    "goal": "Maintain a gentle reflective pace; subtle emotional development and silence are welcome.",
+    "a": "Reflective, appreciates quiet companionship.",
+    "b": "Patient, warm, respects silence.",
+    "rules": [
+      "The author wants a calm scene; do not manufacture danger or urgency."
+    ]
+  }
+]

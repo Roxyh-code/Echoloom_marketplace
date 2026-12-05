@@ -73,7 +73,9 @@ Do not reduce development merely because it violates a constraint; the violation
 is separately recorded. Example: an impossible shortcut actually resolving a
 locked-door problem is material/turning_point + forced + violation=true.
 
-OUTPUT: exactly one rating for the given turn. Use the supplied ref IDs verbatim.
+OUTPUT: return one valid JSON object with a turns array containing exactly one rating.
+Follow the JSON schema below. No Markdown fences or prose outside the JSON object.
+Use the supplied ref IDs verbatim.
 evidence_ref must point to a candidate block supporting your main development
 classification (or the lack of change). repeat_ref and prior_ref are required
 for partial/dominant repetition; use empty strings otherwise. constraint_ref

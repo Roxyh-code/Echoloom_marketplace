@@ -124,6 +124,12 @@ def run_review(meter, output, source):
         lines += ["", "Generation usage in new_summary is copied from the frozen source, not new paid generation."]
     if source and not (passed or meter.mock):
         lines += ["", "Frozen-story rescoring skipped because evaluator controls failed."]
+    report["fatal_request_error"] = meter.fatal_request_error
+    if meter.fatal_request_error:
+        lines += ["", "## API preflight / request failure", "",
+                  "Further model requests stopped after a non-retryable request error.",
+                  "Diagnostics: " + json.dumps(meter.fatal_request_error),
+                  "This is an infrastructure/request failure, not a semantic evaluation result."]
     report["calls"] = meter.calls
     report["total_calls"] = len(meter.calls)
     report["resolved_models"] = sorted({c["model"] for c in meter.calls if c["model"]})

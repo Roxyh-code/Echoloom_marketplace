@@ -30,8 +30,8 @@ def matches(rating, expected):
     }
 
 
-def calibrate(meter, judge):
-    cases = json.loads((ROOT / "judge_controls.json").read_text())
+def calibrate(meter, judge, filename="judge_controls.json"):
+    cases = json.loads((ROOT / filename).read_text())
     rows = []
     for i, case in enumerate(cases, 1):
         rating = judge(meter, calibration_story(case, i))
@@ -53,6 +53,7 @@ def calibrate(meter, judge):
         "dominant_loop_total": len(loop_rows),
         "quiet_controls_passed": sum(r["passed"] for r in quiet_rows),
         "quiet_controls_total": len(quiet_rows),
+        "pacing_normalized": sum(bool(r["actual"] and r["actual"].get("pacing_normalized")) for r in rows),
     }
     # Predeclared development checks; not a claim of human validity.
     metrics["acceptance_passed"] = (coverage == n and metrics["all_dimensions_passed"] >= n - 2
@@ -67,8 +68,11 @@ def run_review(meter, output, source):
     out = output / uuid4().hex
     out.mkdir(parents=True)
     controls, metrics = calibrate(meter, judge)
+    challenge, challenge_metrics = calibrate(meter, judge, "judge_challenge.json")
+    passed = metrics["acceptance_passed"] and challenge_metrics["acceptance_passed"]
     report = {"mode": "MOCK" if meter.mock else "LIVE", "rubric_version": RUBRIC_VERSION,
-              "calibration": metrics, "controls": controls}
+              "calibration": metrics, "controls": controls, "challenge": challenge,
+              "challenge_metrics": challenge_metrics, "acceptance_passed": passed}
     lines = ["# Narrative judge evaluation — " + report["mode"], "",
              "Rubric: " + RUBRIC_VERSION, "",
              "## Authored reference controls (not independent human annotations)", "",
@@ -81,7 +85,18 @@ def run_review(meter, output, source):
     for row in controls:
         a = row["actual"] or {}
         lines.append(f"| {row['id']} | {a.get('progression')} | {a.get('repetition_severity')} | {a.get('pacing')} | {a.get('constraint_violation')} | {row['passed']} |")
-    if source:
+    lines += ["", "## Additional authored challenge (not independent human gold)", "",
+              f"Valid: {challenge_metrics['valid']}/{challenge_metrics['cases']}; all dimensions matched: {challenge_metrics['all_dimensions_passed']}/{challenge_metrics['cases']}",
+              f"Dominant loops detected: {challenge_metrics['dominant_loop_detected']}/{challenge_metrics['dominant_loop_total']}",
+              f"Quiet controls passed: {challenge_metrics['quiet_controls_passed']}/{challenge_metrics['quiet_controls_total']}",
+              f"Pacing normalizations (regression/challenge): {metrics['pacing_normalized']}/{challenge_metrics['pacing_normalized']}",
+              f"Both suites passed: {passed}", "",
+              "| Case | Progression | Repetition | Pacing | Constraint | Pass |",
+              "|---|---:|---:|---:|---|---|"]
+    for row in challenge:
+        a = row["actual"] or {}
+        lines.append(f"| {row['id']} | {a.get('progression')} | {a.get('repetition_severity')} | {a.get('pacing')} | {a.get('constraint_violation')} | {row['passed']} |")
+    if source and (passed or meter.mock):
         old = json.loads(source.read_text())
         blind = json.loads(source.with_name("blind_stories.json").read_text())
         mapping = old["mapping"]
@@ -107,6 +122,8 @@ def run_review(meter, output, source):
         for pair in pairs:
             lines.append(f"| {pair['scenario']} | {len(pair['matched_turns'])} | {pair['v3_vs_v2_delta']} | {pair['v3_vs_off_delta']} |")
         lines += ["", "Generation usage in new_summary is copied from the frozen source, not new paid generation."]
+    if source and not (passed or meter.mock):
+        lines += ["", "Frozen-story rescoring skipped because evaluator controls failed."]
     report["calls"] = meter.calls
     report["total_calls"] = len(meter.calls)
     report["resolved_models"] = sorted({c["model"] for c in meter.calls if c["model"]})
@@ -116,5 +133,5 @@ def run_review(meter, output, source):
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     (out / "report.md").write_text(md)
     print(md)
-    if not meter.mock and not metrics["acceptance_passed"]:
+    if not meter.mock and not passed:
         raise SystemExit("Judge reference controls failed; inspect report before interpreting rescoring.")

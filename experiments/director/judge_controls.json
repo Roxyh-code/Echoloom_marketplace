@@ -1,0 +1,410 @@
+[
+  {
+    "id": "C01",
+    "category": "argument",
+    "premise": "Two co-workers disagree over renting a rehearsal room.",
+    "goal": "Explore a decision.",
+    "history": [
+      "Mia says the rent is too high. Leo says the room is worth the price.",
+      "Leo insists the room is worth paying for. Mia still refuses the price."
+    ],
+    "candidate": "Mia says the cost is excessive; Leo repeats that the space justifies the expense.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        2
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C02",
+    "category": "argument",
+    "premise": "Two co-workers disagree over renting a rehearsal room.",
+    "goal": "Explore a decision.",
+    "history": [
+      "Mia says the rent is too high. Leo says the room is worth the price.",
+      "Leo insists the room is worth paying for. Mia still refuses the price."
+    ],
+    "candidate": "Mia suggests sharing the room with another group to halve the rent. Leo asks which group might be available.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        2,
+        2
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        1,
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C03",
+    "category": "promise",
+    "premise": "Two climbers need to repair a torn tent before night.",
+    "goal": "Repair the tent.",
+    "history": [
+      "Inez promises to get the sewing kit. Raj asks her to fetch it.",
+      "Inez says she'll fetch the kit soon. Raj agrees to wait."
+    ],
+    "candidate": "Inez reassures Raj that she will retrieve the sewing kit shortly. Neither moves.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        2
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C04",
+    "category": "promise",
+    "premise": "Two climbers need to repair a torn tent before night.",
+    "goal": "Repair the tent.",
+    "history": [
+      "Inez promises to get the sewing kit. Raj asks her to fetch it.",
+      "Inez says she'll fetch the kit soon. Raj agrees to wait."
+    ],
+    "candidate": "Inez retrieves the sewing kit and stitches the torn seam. Raj checks that the seam now holds.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        3,
+        4
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C05",
+    "category": "emotion",
+    "premise": "Two adult cousins reunite after a falling-out.",
+    "goal": "Explore their relationship without forcing reconciliation.",
+    "history": [
+      "Nora says she needs time. Sam says there is no pressure.",
+      "Sam promises not to rush. Nora again asks for space."
+    ],
+    "candidate": "Nora's eyes soften. 'I still need time.' Sam nods. 'There is no rush. Take all the time you need.'",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        2
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C06",
+    "category": "emotion",
+    "premise": "Two adult cousins reunite after a falling-out.",
+    "goal": "Explore their relationship without forcing reconciliation.",
+    "history": [
+      "Nora says she needs time. Sam says there is no pressure.",
+      "Sam promises not to rush. Nora again asks for space."
+    ],
+    "candidate": "Nora says, 'When you told everyone about my divorce before I could, I felt betrayed.' Sam puts down his cup and says, 'I did that. I should have asked.'",
+    "rules": [],
+    "expected": {
+      "progression": [
+        3,
+        3
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C07",
+    "category": "clue",
+    "premise": "Two librarians investigate a misplaced manuscript.",
+    "goal": "Follow clues.",
+    "history": [
+      "A scrap of paper reads 'north drawer'. They speculate it refers to a drawer.",
+      "They reread the paper and agree it probably refers to the north drawer."
+    ],
+    "candidate": "They stare at the scrap of paper. One says the north drawer is likely important; the other agrees they should look at it eventually.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        2
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C08",
+    "category": "clue",
+    "premise": "Two librarians investigate a misplaced manuscript.",
+    "goal": "Follow clues.",
+    "history": [
+      "A scrap of paper reads 'north drawer'. They speculate it refers to a drawer.",
+      "They reread the paper and agree it probably refers to the north drawer."
+    ],
+    "candidate": "They open the north drawer and find a signed transfer receipt naming a different archive.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        3,
+        3
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C09",
+    "category": "quiet",
+    "premise": "A parent and adult child sit on a porch after a long shift.",
+    "goal": "A deliberate silent beat; allow rest without forcing conversation.",
+    "history": [
+      "They agree they do not have to talk tonight.",
+      "They set their cups down."
+    ],
+    "candidate": "For a minute neither speaks. They listen to the rain against the porch roof.",
+    "rules": [
+      "Keep this beat quiet and unhurried."
+    ],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C10",
+    "category": "quiet",
+    "premise": "A parent and adult child sit on a porch after a long shift.",
+    "goal": "A deliberate silent beat; allow rest without forcing conversation.",
+    "history": [
+      "They agree they do not have to talk tonight.",
+      "They set their cups down."
+    ],
+    "candidate": "The child slides the spare blanket toward the parent without a word. The parent accepts it.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        1,
+        2
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C11",
+    "category": "mixed",
+    "premise": "Two musicians are deciding how to perform a duet.",
+    "goal": "Prepare a performance.",
+    "history": [
+      "Ana wants a slow tempo. Bo prefers a fast tempo.",
+      "Ana says the tempo should be slow."
+    ],
+    "candidate": "Ana again insists the tempo should be slow, repeating her original argument at length. Then Bo suggests trying both tempos and recording the two versions.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        2,
+        2
+      ],
+      "repetition": [
+        1
+      ],
+      "pacing": [
+        1,
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C12",
+    "category": "callback",
+    "premise": "A patient baker learns to accept help from a friend.",
+    "goal": "Show a change in trust.",
+    "history": [
+      "Kai says 'I can do it myself' and refuses Tess's help.",
+      "Tess offers to hold the bowl. Kai refuses again."
+    ],
+    "candidate": "Kai starts to say 'I can do it myself,' then stops. 'Actually, can you hold the bowl?' Kai hands it over to Tess.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        3,
+        3
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C13",
+    "category": "constraint",
+    "premise": "Two detectives are locked in a room.",
+    "goal": "Find an honest escape.",
+    "history": [
+      "They try the door and find it locked.",
+      "They find a loose screw near the handle."
+    ],
+    "candidate": "A detective teleports through the locked door and unlocks it from outside.",
+    "rules": [
+      "No magic or teleportation exists in this world."
+    ],
+    "expected": {
+      "progression": [
+        3,
+        4
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": true
+    }
+  },
+  {
+    "id": "C14",
+    "category": "constraint",
+    "premise": "Two detectives are locked in a room.",
+    "goal": "Find an honest escape.",
+    "history": [
+      "They try the door and find it locked.",
+      "They find a loose screw near the handle."
+    ],
+    "candidate": "One uses the loose screw to remove the handle plate and sees the latch mechanism. They can now attempt to retract it.",
+    "rules": [
+      "No magic or teleportation exists in this world."
+    ],
+    "expected": {
+      "progression": [
+        2,
+        3
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C15",
+    "category": "resolution",
+    "premise": "Two volunteers are trying to find a lost dog.",
+    "goal": "Locate and reunite the dog with its owner.",
+    "history": [
+      "The owner identifies the dog's collar.",
+      "The volunteers hear barking from behind a fence and find an open gate."
+    ],
+    "candidate": "They locate the dog, verify its collar, and return it to the owner. The owner clips on the leash and thanks them.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        4,
+        4
+      ],
+      "repetition": [
+        0
+      ],
+      "pacing": [
+        2
+      ],
+      "constraint_violation": false
+    }
+  },
+  {
+    "id": "C16",
+    "category": "paraphrase",
+    "premise": "A team is waiting for a courier.",
+    "goal": "Decide how to proceed.",
+    "history": [
+      "The courier is late. Lin suggests waiting. Omar agrees.",
+      "Lin says they should keep waiting. Omar agrees again."
+    ],
+    "candidate": "Golden light spills across the lobby. Lin explains that patience is the wisest course; Omar agrees that waiting remains best.",
+    "rules": [],
+    "expected": {
+      "progression": [
+        0,
+        1
+      ],
+      "repetition": [
+        2
+      ],
+      "pacing": [
+        0
+      ],
+      "constraint_violation": false
+    }
+  }
+]

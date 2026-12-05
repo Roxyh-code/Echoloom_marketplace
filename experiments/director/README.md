@@ -1,0 +1,8 @@
+# DIR.02 — Director ON/OFF pilot
+
+After merge, manually run Narrative director evaluation in Actions on main. Select pilot (5 paired scenarios, up to 10 continuations each, 100 generator + 40 director + 10 judge = 150 maximum requests) or short (3 turns each, up to 45 requests). Uses existing repository secrets LLM_API_KEY and LLM_MODEL. No automatic paid runs.
+
+Both arms run the production LangGraph, context builder, director prompt, validator and state-change functions on identical synthetic initial documents. No real user data, no Mem0 or consistency reviewer, no HTTP service, no deployment. The experiment adapter uses the same model, JSON mode and output limits but deliberately makes one request per node with no retries/format correction. Commit one complete segment per turn; no UI streaming or metering. End on model ending or failure, record coverage. No forced story continuation after an ending. Fixed randomized arm order and anonymous shuffled stories; no deterministic generation guarantee. Judge uses the same configured model, separate instructions, no director metadata or group label; its judgments are not independent human truth. Pooled metrics are exploratory and may be affected by unequal lengths. Read paired stories and score independently using human_annotation.csv before drawing conclusions. Report JSON contains the mapping and model calls; do not open it before blind review. Input/output/cached token counts are provider usage, not a dollar estimate. Latency measures graph turn end-to-end, excluding judging. No change to production settings.
+
+Offline sanity check: python experiments/director/runner.py --mock --turns 3 --output work/qa/director-mock
+Mock is a plumbing test, never quality evidence.

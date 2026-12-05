@@ -1,0 +1,87 @@
+name: Reviewer prompt evaluation
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Experiment size (paid API calls)
+        type: choice
+        required: true
+        default: pilot
+        options:
+          - pilot
+          - full
+          - repeated-full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reviewer-prompt-evaluation
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install project
+        run: python -m pip install -e .
+      - name: Run paid reviewer comparison
+        env:
+          LLM_PROVIDER: openai
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          EVAL_SCOPE: ${{ inputs.scope }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$LLM_API_KEY" || -z "$LLM_MODEL" ]]; then
+            echo "::error::Configure LLM_API_KEY and LLM_MODEL in repository Actions secrets."
+            exit 1
+          fi
+          case "$EVAL_SCOPE" in
+            pilot) args=(--pilot --repeat 1 --max-requests 30) ;;
+            full) args=(--repeat 1 --max-requests 150) ;;
+            repeated-full) args=(--repeat 3 --max-requests 450) ;;
+            *) exit 2 ;;
+          esac
+          python experiments/prompt_ab/reviewer/runner.py --allow-billable "${args[@]}" --output work/qa/reviewer_ab
+      - name: Publish summary and verify usable results
+        if: success()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          reports = list(Path("work/qa/reviewer_ab").glob("*/report.json"))
+          if len(reports) != 1:
+              raise SystemExit("Expected exactly one report")
+          report = json.loads(reports[0].read_text(encoding="utf-8"))
+          if report["mode"] != "LIVE":
+              raise SystemExit("Expected live model results")
+          summary = reports[0].with_name("report.md").read_text(encoding="utf-8")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write(summary)
+              f.write("\n## Errors by variant\n")
+              for variant, stats in report["summary"].items():
+                  f.write(f"- {variant}: {stats['errors']}\n")
+          for variant, stats in report["summary"].items():
+              print(f"{variant}: {stats['usable']}/{stats['attempts']} usable; errors={stats['errors']}")
+          if any(stats["usable"] == 0 for stats in report["summary"].values()):
+              raise SystemExit("At least one variant has no usable results; inspect the artifact.")
+          PY
+      - name: Upload experiment reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reviewer-prompt-evaluation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: work/qa/reviewer_ab/
+          if-no-files-found: warn
+          retention-days: 30

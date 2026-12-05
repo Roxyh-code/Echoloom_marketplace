@@ -9,6 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from pydantic import ValidationError
+from openai import APIStatusError
 from echoloom.config import Settings
 from echoloom.providers import ProviderError
 from echoloom.rehearsal_domain import add_node, new_document, state_at, state_change, version
@@ -29,6 +30,7 @@ class Meter:
         self.settings = settings
         self.mock = mock
         self.calls = []
+        self.fatal_request_error = None
         self.client = None
         if not mock:
             from openai import OpenAI
@@ -36,6 +38,11 @@ class Meter:
                                  max_retries=0, timeout=settings.api_timeout_seconds)
 
     def request(self, messages, schema, kind):
+        if self.fatal_request_error:
+            raise ProviderError("Experiment stopped after non-retryable API failure")
+        if not any("json" in m.get("content", "").lower() for m in messages if m.get("role") == "system"):
+            self.fatal_request_error = {"error": "MissingJSONInstruction"}
+            raise ProviderError("JSON mode requires an explicit JSON instruction in system messages")
         if len(self.calls) >= LIMIT:
             raise RuntimeError("Request limit reached")
         row = {"kind": kind, "input_tokens": None, "output_tokens": None,
@@ -78,6 +85,26 @@ class Meter:
             return value
         except Exception as exc:
             row["error"] = type(exc).__name__
+            if isinstance(exc, APIStatusError):
+                # Record only safe provider diagnostics. Never emit response bodies,
+                # raw exception text, credentials, request content, or headers.
+                row["http_status"] = exc.status_code
+                code = getattr(exc, "code", None)
+                param = getattr(exc, "param", None)
+                row["api_code"] = code if code in (
+                    "invalid_request_error", "invalid_value", "unsupported_value",
+                    "model_not_found", "invalid_api_key", "context_length_exceeded",
+                    "missing_required_parameter", "unsupported_parameter",
+                    "insufficient_quota", "rate_limit_exceeded"
+                ) else None
+                row["api_param"] = param if param in (
+                    "messages", "response_format", "response_format.type", "model",
+                    "max_completion_tokens", "max_tokens"
+                ) else None
+                if exc.status_code in (400, 401, 403, 404, 422):
+                    self.fatal_request_error = {k: row[k] for k in
+                                                ("error", "http_status", "api_code", "api_param")}
+                    print("Stopping experiment requests: " + json.dumps(self.fatal_request_error))
             if isinstance(exc, ValidationError):
                 # Synthetic experiment only; keep field paths and codes, never raw responses.
                 row["validation_errors"] = [
@@ -89,6 +116,8 @@ class Meter:
             row["latency_ms"] = round((time.monotonic() - start) * 1000, 3)
 
     def rehearsal_director_embeddings(self, texts):
+        if self.fatal_request_error:
+            raise ProviderError("Experiment stopped after non-retryable API failure")
         if len(self.calls) >= LIMIT:
             raise RuntimeError("Request limit reached")
         row = {"kind": "embedding", "input_tokens": None, "output_tokens": 0,

@@ -5,12 +5,15 @@ on:
       scope:
         description: Pilot size (paid requests)
         type: choice
-        default: pilot
+        default: judge-review
         options:
+          - judge-review
+          - judge-calibration
           - pilot
           - short
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: narrative-director-evaluation
   cancel-in-progress: false
@@ -25,6 +28,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e .
+      - name: Download frozen third-round evaluation
+        if: inputs.scope == 'judge-review'
+        uses: actions/download-artifact@v4
+        with:
+          name: director-evaluation-47480789721-1
+          run-id: '47480789721'
+          github-token: ${{ github.token }}
+          path: work/qa/director-source
       - name: Run paid director comparison
         env:
           LLM_PROVIDER: openai
@@ -35,11 +46,18 @@ jobs:
         run: |
           set -euo pipefail
           case "$SCOPE" in
-            pilot) turns=3 ;;
-            short) turns=2 ;;
+            judge-review)
+              source="$(find work/qa/director-source -name report.json -print -quit)"
+              test -n "$source"
+              python experiments/director/runner.py --allow-billable --review-existing "$source"
+              ;;
+            judge-calibration)
+              python experiments/director/runner.py --allow-billable --judge-calibration
+              ;;
+            pilot) python experiments/director/runner.py --allow-billable --turns 3 ;;
+            short) python experiments/director/runner.py --allow-billable --turns 2 ;;
             *) exit 2 ;;
           esac
-          python experiments/director/runner.py --allow-billable --turns "$turns"
       - name: Publish report
         if: always()
         run: |

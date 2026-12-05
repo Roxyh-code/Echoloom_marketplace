@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$SCOPE" in
-            pilot) turns=10 ;;
+            pilot) turns=5 ;;
             short) turns=3 ;;
             *) exit 2 ;;
           esac

@@ -220,6 +220,10 @@ class OpenAIText:
                 "rule_quote",
                 "explanation",
                 "suggested_fix",
+                "intervene",
+                "reason",
+                "next_objective",
+                "suggested_beats",
             }
             errors = [
                 {

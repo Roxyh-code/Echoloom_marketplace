@@ -9,3 +9,6 @@ The initial gate only checks eligibility; it does not predict stagnation without
 
 ## DIR.02 — Evaluate director ON/OFF
 Run a paired offline experiment using identical setup, characters, initial history and scripted user inputs. Compare progression, repeated conflict, preservation of character/author constraints, token and latency overhead, and intervention rate. Include naturally slow but valid scenes and independently review outputs blind to variant. Do not use the director's own decision as ground truth. Record failures and avoid claiming effectiveness from mocked tests. No paid calls in ordinary CI; live comparison is a separate follow-up.
+
+## DIR.03–04 — Targeted pilot revision
+The first paid pilot had zero accepted interventions and incomplete judge coverage. The revised prompt explicitly distinguishes semantic loops from quiet purposeful development; abstention allows omitted empty advice fields. The targeted evaluation uses four seeded stagnant histories and two healthy controls, with paired first-turn evaluation and blinded batched judging. The feature remains off by default. See `experiments/director/README.md` for run instructions and limits.

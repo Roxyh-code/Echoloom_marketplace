@@ -67,7 +67,7 @@ def with_history(initial):
 )
 def test_director_is_optional_and_advisory(setup, tmp_path, mode, enabled, history, expected):
     base, settings, initial = inputs(setup)
-    settings = settings.model_copy(update={"rehearsal_director_enabled": enabled})
+    settings = settings.model_copy(update={"rehearsal_director_enabled": enabled, "rehearsal_director_gate_enabled": False})
     if history:
         initial = with_history(initial)
     provider = DirectorProvider(base, mode)
@@ -105,3 +105,45 @@ def test_director_abstention_defaults_and_invalid_advice():
         DirectorPlan(intervene=True, reason="Stalled.")
     with pytest.raises(ValueError):
         DirectorPlan(intervene=False, reason="No issue", next_objective="Force a change")
+
+
+@pytest.mark.parametrize("vectors,expected", [
+    ([[1, 0], [1, 0]], "advised"),
+    ([[1, 0], [0, 1]], "gate_skipped"),
+    (None, "advised"),
+])
+def test_adaptive_director_routes_and_falls_back(setup, tmp_path, vectors, expected):
+    base, settings, initial = inputs(setup)
+    initial = with_history(initial)
+    settings = settings.model_copy(update={"rehearsal_director_enabled": True,
+                                            "rehearsal_director_gate_enabled": True})
+    provider = DirectorProvider(base, "advice")
+    seen = []
+
+    def embed(texts):
+        seen.extend(texts)
+        if vectors is None:
+            raise ProviderError("simulated embedding failure")
+        return vectors
+
+    provider.rehearsal_director_embeddings = embed
+    with SqliteSaver.from_conn_string(str(tmp_path / "adaptive.db")) as cp:
+        result = build_rehearsal_graph(provider, settings, cp).invoke(
+            initial, {"configurable": {"thread_id": "adaptive"}}, durability="sync"
+        )
+    assert result["director_status"] == expected
+    assert len(seen) == 2 and "PRIVATE_SIBLING_BRANCH" not in str(seen)
+    assert len(provider.director_calls) == int(expected == "advised")
+    assert len(provider.writer_calls) == 1
+    assert result["director_gate"]["status"] == ("degraded" if vectors is None else
+                                                  "clear" if expected == "gate_skipped" else "suspected")
+
+
+def test_gate_state_changes_are_weak_signal():
+    from echoloom.rehearsal_director import screen_stagnation
+    vectors = [[1, 0], [0.76, (1 - 0.76 ** 2) ** 0.5]]
+    assert screen_stagnation(vectors, 0)["status"] == "suspected"
+    assert screen_stagnation(vectors, 1)["status"] == "clear"
+    assert screen_stagnation([[1, 0], [1, 0]], 3)["status"] == "suspected"
+    with pytest.raises(ValueError):
+        screen_stagnation([[0, 0], [1, 0]], 0)

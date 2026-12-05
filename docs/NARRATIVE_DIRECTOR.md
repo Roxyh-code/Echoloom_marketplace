@@ -12,3 +12,6 @@ Run a paired offline experiment using identical setup, characters, initial histo
 
 ## DIR.03–04 — Targeted pilot revision
 The first paid pilot had zero accepted interventions and incomplete judge coverage. The revised prompt explicitly distinguishes semantic loops from quiet purposeful development; abstention allows omitted empty advice fields. The targeted evaluation uses four seeded stagnant histories and two healthy controls, with paired first-turn evaluation and blinded batched judging. The feature remains off by default. See `experiments/director/README.md` for run instructions and limits.
+
+## DIR.05 — Adaptive screening experiment
+When the optional director is enabled, the experimental embedding gate is enabled by default; set REHEARSAL_DIRECTOR_GATE_ENABLED=false for V2. One batch of recent bounded scene text, no other branches or private chat, and a weak distinct-state-record signal. Gate failure falls back to V2. Feature remains off by default; thresholds and performance are unverified. See `experiments/director/README.md` for three-arm pilot.

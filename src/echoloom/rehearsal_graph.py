@@ -9,7 +9,7 @@ from langgraph.graph import END, START, StateGraph
 from .providers import ProviderError
 from .rehearsal_domain import bind_role_context, context, validate_performance
 from .rehearsal_schema import ConsistencyReview, DirectorPlan
-from .rehearsal_director import director_messages, eligible, writer_messages
+from .rehearsal_director import director_messages, eligible, gate_inputs, screen_stagnation, writer_messages
 
 logger = logging.getLogger("echoloom.ai")
 
@@ -28,6 +28,7 @@ class RehearsalState(TypedDict, total=False):
     memory_context: dict[str, Any]
     director_plan: dict[str, Any] | None
     director_status: str
+    director_gate: dict[str, Any]
 
 
 def _strings(value):
@@ -67,6 +68,7 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
         return {
             "messages": messages,
             "director_plan": None,
+            "director_gate": {"status": "not_run"},
             "director_status": "disabled" if not settings.rehearsal_director_enabled else "skipped",
             "memory_context": state.get(
                 "memory_context", {"status": "disabled", "items": []}
@@ -94,8 +96,25 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
 
     def after_prepare(state: RehearsalState):
         if settings.rehearsal_director_enabled and eligible(state["messages"]):
-            return "direct_scene"
+            return "screen_scene" if settings.rehearsal_director_gate_enabled else "direct_scene"
         return "generate_performance"
+
+    def screen_scene(state: RehearsalState):
+        try:
+            texts, novel = gate_inputs(state["messages"])
+            vectors = text_provider.rehearsal_director_embeddings(texts)
+            if len(vectors) != len(texts):
+                raise ValueError("Incomplete embeddings")
+            gate = screen_stagnation(vectors, novel)
+        except (ProviderError, ValueError, TypeError, AttributeError, KeyError, OverflowError) as exc:
+            # Fall back to V2, not a silent false negative.
+            gate = {"status": "degraded", "error_type": type(exc).__name__}
+        logger.info("kind=director_gate status=%s", gate["status"])
+        return {"director_gate": gate,
+                "director_status": "gate_skipped" if gate["status"] == "clear" else "skipped"}
+
+    def after_screen(state: RehearsalState):
+        return "generate_performance" if state["director_gate"]["status"] == "clear" else "direct_scene"
 
     def direct_scene(state: RehearsalState):
         # Director advice is optional. Never block a normal continuation on it.
@@ -272,6 +291,7 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
     builder.add_node("prepare_context", prepare_context)
     builder.add_node("generate_performance", generate_performance)
     builder.add_node("direct_scene", direct_scene)
+    builder.add_node("screen_scene", screen_scene)
     builder.add_node("validate_output", validate_output)
     builder.add_node("review_consistency", review_consistency)
     builder.add_node("repair_performance", repair_performance)
@@ -284,6 +304,10 @@ def build_rehearsal_graph(text_provider, settings, checkpointer, memory=None):
     builder.add_conditional_edges(
         "prepare_context",
         after_prepare,
+        {"direct_scene": "direct_scene", "screen_scene": "screen_scene", "generate_performance": "generate_performance"},
+    )
+    builder.add_conditional_edges(
+        "screen_scene", after_screen,
         {"direct_scene": "direct_scene", "generate_performance": "generate_performance"},
     )
     builder.add_edge("direct_scene", "generate_performance")

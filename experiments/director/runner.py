@@ -19,6 +19,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 ROOT = Path(__file__).resolve().parent
 LIMIT = 150
+VARIANTS = ("OFF", "V2", "V3")
 
 
 class TurnRating(Model):
@@ -98,6 +99,36 @@ class Meter:
         finally:
             row["latency_ms"] = round((time.monotonic() - start) * 1000, 3)
 
+    def rehearsal_director_embeddings(self, texts):
+        if len(self.calls) >= LIMIT:
+            raise RuntimeError("Request limit reached")
+        row = {"kind": "embedding", "input_tokens": None, "output_tokens": 0,
+               "cached_tokens": None, "model": None, "ok": False}
+        self.calls.append(row)
+        start = time.monotonic()
+        try:
+            if self.mock:
+                vectors = [[1.0, 0.0] for _ in texts]
+            else:
+                response = self.client.embeddings.create(
+                    model=self.settings.memory_embedding_model, input=texts,
+                    timeout=self.settings.rehearsal_director_embedding_timeout_seconds,
+                )
+                row["model"] = response.model
+                if response.usage:
+                    row["input_tokens"] = response.usage.prompt_tokens
+                items = sorted(response.data, key=lambda item: item.index)
+                if [item.index for item in items] != list(range(len(texts))):
+                    raise ValueError("Incomplete embeddings")
+                vectors = [item.embedding for item in items]
+            row["ok"] = True
+            return vectors
+        except Exception as exc:
+            row["error"] = type(exc).__name__
+            raise ProviderError("Experiment embedding call failed") from None
+        finally:
+            row["latency_ms"] = round((time.monotonic() - start) * 1000, 3)
+
     def rehearsal(self, messages):
         return self.request(messages, Performance, "generator")
 
@@ -128,10 +159,11 @@ def commit_turn(doc, v, performance, turn):
     add_node(doc, v, blocks, state, node, reason="", node_id=node)
 
 
-def run_story(scenario, initial, enabled, meter, turns):
+def run_story(scenario, initial, variant, meter, turns):
     doc = deepcopy(initial)
     v = version(doc)
-    settings = meter.settings.model_copy(update={"rehearsal_director_enabled": enabled,
+    settings = meter.settings.model_copy(update={"rehearsal_director_enabled": variant != "OFF",
+                        "rehearsal_director_gate_enabled": variant == "V3",
                         "rehearsal_consistency_enabled": False, "memory_enabled": False})
     graph = build_rehearsal_graph(meter, settings, InMemorySaver())
     rows = []
@@ -146,6 +178,7 @@ def run_story(scenario, initial, enabled, meter, turns):
             p = Performance.model_validate(result["performance"])
             row.update(director_status=result.get("director_status"),
                        director_plan=result.get("director_plan"),
+                       director_gate=result.get("director_gate"),
                        blocks=[b.model_dump() for b in p.blocks],
                        changes=[c.model_dump() for c in p.changes], ending=p.ending)
             if p.conflicts:
@@ -159,7 +192,7 @@ def run_story(scenario, initial, enabled, meter, turns):
         rows.append(row)
         if not row["ok"] or row.get("ending"):
             break
-    return {"scenario": scenario["id"], "variant": "ON" if enabled else "OFF", "turns": rows}
+    return {"scenario": scenario["id"], "variant": variant, "turns": rows}
 
 
 def blind_story(story, scenario, blind_id):
@@ -208,26 +241,31 @@ def paired_summary(stories, ratings, mapping, scenarios):
     for scenario in scenarios:
         sid = scenario["id"]
         arms = {}
-        for variant in ("OFF", "ON"):
+        for variant in VARIANTS:
             story = next(s for s in stories if s["scenario"] == sid and s["variant"] == variant)
             bid = next(b for b, info in mapping.items() if info == {"scenario": sid, "variant": variant})
             by_turn = {t["turn"]: t for t in ratings.get(bid, {}).get("turns", [])}
             arms[variant] = (story, by_turn)
-        common = sorted(set(arms["OFF"][1]) & set(arms["ON"][1]))
-        first = arms["ON"][0]["turns"][0]
+        common = sorted(set.intersection(*(set(arms[v][1]) for v in VARIANTS)))
+        first = {v: arms[v][0]["turns"][0] for v in VARIANTS}
         pairs.append({"scenario": sid, "expected_intervene": scenario["expected_intervene"],
-                      "first_director_status": first.get("director_status"),
-                      "first_turn_scores": {v: arms[v][1].get(1, {}).get("progression") for v in arms},
+                      "v2_first_status": first["V2"].get("director_status"),
+                      "v3_first_status": first["V3"].get("director_status"),
+                      "v3_first_gate": first["V3"].get("director_gate"),
+                      "first_turn_scores": {v: arms[v][1].get(1, {}).get("progression") for v in VARIANTS},
                       "matched_turns": common,
-                      "mean_paired_progression_delta": (
-                          sum(arms["ON"][1][t]["progression"] - arms["OFF"][1][t]["progression"] for t in common)
+                      "v3_vs_v2_delta": (
+                          sum(arms["V3"][1][t]["progression"] - arms["V2"][1][t]["progression"] for t in common)
+                          / len(common) if common else None),
+                      "v3_vs_off_delta": (
+                          sum(arms["V3"][1][t]["progression"] - arms["OFF"][1][t]["progression"] for t in common)
                           / len(common) if common else None)})
     return pairs
 
 
 def summarize(stories, ratings, mapping, turns):
     output = {}
-    for variant in ("OFF", "ON"):
+    for variant in VARIANTS:
         group = [s for s in stories if s["variant"] == variant]
         rows = [t for s in group for t in s["turns"]]
         good = [t for t in rows if t["ok"]]
@@ -260,6 +298,12 @@ def summarize(stories, ratings, mapping, turns):
             "mean_longest_repetition_streak": sum(longest) / len(longest) if longest else None,
             "director_eligible": eligible, "director_advised": sum(t.get("director_status") == "advised" for t in rows),
             "director_degraded": sum(t.get("director_status") == "degraded" for t in rows),
+            "gate_skipped": sum(t.get("director_status") == "gate_skipped" for t in rows),
+            "gate_degraded": sum((t.get("director_gate") or {}).get("status") == "degraded" for t in rows),
+            "director_calls": sum(c["kind"] == "director" for c in calls),
+            "embedding_calls": sum(c["kind"] == "embedding" for c in calls),
+            "embedding_input_tokens": sum(c["input_tokens"] or 0 for c in calls if c["kind"] == "embedding"),
+            "llm_input_tokens": sum(c["input_tokens"] or 0 for c in calls if c["kind"] != "embedding"),
             "calls": len(calls), "input_tokens": total("input_tokens"), "output_tokens": total("output_tokens"),
             "cached_tokens": total("cached_tokens"),
             "mean_turn_latency_ms": sum(t["latency_ms"] for t in rows) / len(rows) if rows else None,
@@ -271,7 +315,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mock", action="store_true")
     parser.add_argument("--allow-billable", action="store_true")
-    parser.add_argument("--turns", type=int, default=5, choices=[3, 5])
+    parser.add_argument("--turns", type=int, default=3, choices=[2, 3])
     parser.add_argument("--output", type=Path, default=Path("work/qa/director"))
     args = parser.parse_args()
     if args.mock == args.allow_billable:
@@ -287,10 +331,10 @@ def main():
     out.mkdir(parents=True)
     for scenario in scenarios:
         initial = document(scenario)
-        order = [False, True]
+        order = list(VARIANTS)
         rng.shuffle(order)
-        for enabled in order:
-            stories.append(run_story(scenario, initial, enabled, meter, args.turns))
+        for variant in order:
+            stories.append(run_story(scenario, initial, variant, meter, args.turns))
     rng.shuffle(stories)
     blind, mapping, ratings = [], {}, {}
     for i, story in enumerate(stories):
@@ -316,25 +360,26 @@ def main():
         writer = csv.writer(stream)
         writer.writerow(["blind_id", "turn", "progression_0_to_3", "repetitive", "constraint_violation", "evidence"])
         writer.writerows([s["id"], t["turn"], "", "", "", ""] for s in blind for t in s["turns"])
-    lines = ["# Director ON/OFF pilot (" + report["mode"] + ")", "", f"Total requests: {len(meter.calls)}", "",
-             "| Metric | OFF | ON |", "|---|---:|---:|"]
+    lines = ["# Adaptive director three-arm pilot (" + report["mode"] + ")", "", f"Total requests: {len(meter.calls)}", "",
+             "| Metric | OFF | V2 | V3 |", "|---|---:|---:|---:|"]
     for key in summary["OFF"]:
-        vals = [summary[v][key] for v in ("OFF", "ON")]
+        vals = [summary[v][key] for v in VARIANTS]
         lines.append("| " + key + " | " + " | ".join("N/A" if v is None else f"{v:.3f}" if isinstance(v, float) else str(v) for v in vals) + " |")
-    lines += ["", "## Paired scenarios (seeded histories)", "",
-              "| Scenario | Expected first intervention | Actual first status | OFF first score | ON first score | Matched turns | Mean paired delta |",
-              "|---|---|---|---:|---:|---:|---:|"]
+    lines += ["", "## Matched scenarios (seeded histories)", "",
+              "| Scenario | Expected first intervention | V2 status | V3 status | V3 gate | OFF/V2/V3 first scores | Matched turns | V3−V2 | V3−OFF |",
+              "|---|---|---|---|---|---|---:|---:|---:|"]
     for pair in pairs:
-        delta = pair["mean_paired_progression_delta"]
-        lines.append(f"| {pair['scenario']} | {pair['expected_intervene']} | {pair['first_director_status']} | "
-                     f"{pair['first_turn_scores']['OFF']} | {pair['first_turn_scores']['ON']} | "
-                     f"{len(pair['matched_turns'])} | {delta if delta is not None else 'N/A'} |")
+        gate = pair["v3_first_gate"] or {}
+        scores = "/".join(str(pair["first_turn_scores"][v]) for v in VARIANTS)
+        lines.append(f"| {pair['scenario']} | {pair['expected_intervene']} | {pair['v2_first_status']} | "
+                     f"{pair['v3_first_status']} | {gate.get('status')} ({gate.get('similarity', 'N/A')}) | "
+                     f"{scores} | {len(pair['matched_turns'])} | {pair['v3_vs_v2_delta']} | {pair['v3_vs_off_delta']} |")
     lines += ["", "Judge scores are exploratory, not human ground truth. Inspect blind stories and annotation sheet.",
               "Early endings and failures reduce coverage; compare paired scenarios, not just pooled means. No deployment."]
     md = "\n".join(lines) + "\n"
     (out / "report.md").write_text(md)
     print(md)
-    if not args.mock and (any(not summary[v]["completed_turns"] for v in ("OFF", "ON"))
+    if not args.mock and (any(not summary[v]["completed_turns"] for v in VARIANTS)
                           or any(1 not in pair["matched_turns"] for pair in pairs)):
         raise SystemExit("Incomplete first-turn paired evaluation; inspect artifacts.")
     if meter.client:

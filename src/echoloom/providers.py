@@ -425,6 +425,19 @@ class OpenAIText:
                     second.validation_errors,
                 ) from None
 
+    def rehearsal_director(self, context):
+        from .rehearsal_schema import DirectorPlan
+
+        adapter = OpenAIText(
+            self.settings.model_copy(
+                update={
+                    "api_timeout_seconds": self.settings.rehearsal_director_timeout_seconds,
+                    "max_output_tokens": 500,
+                }
+            )
+        )
+        return adapter._request(context, DirectorPlan, max_retries=0)
+
     def rehearsal_consistency(self, context):
         from .rehearsal_schema import ConsistencyReview
 

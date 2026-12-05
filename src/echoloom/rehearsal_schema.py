@@ -187,3 +187,21 @@ class ConsistencyIssue(Model):
 class ConsistencyReview(Model):
     # Empty issues means no supported issue was found, not guaranteed correctness.
     issues: list[ConsistencyIssue] = Field(default_factory=list, max_length=5)
+
+
+class DirectorPlan(Model):
+    intervene: bool
+    reason: str = Field(min_length=1, max_length=300)
+    next_objective: str = Field(max_length=400)
+    suggested_beats: list[str] = Field(max_length=3)
+
+    @model_validator(mode="after")
+    def coherent_decision(self):
+        if self.intervene:
+            if not self.next_objective.strip() or not self.suggested_beats:
+                raise ValueError("Intervention requires an objective and beats.")
+            if any(not beat.strip() or len(beat) > 250 for beat in self.suggested_beats):
+                raise ValueError("Each beat must contain 1–250 characters.")
+        elif self.next_objective or self.suggested_beats:
+            raise ValueError("No intervention must have empty objective and beats.")
+        return self

@@ -40,7 +40,7 @@ jobs:
       - name: Check Alembic migrations
         run: python -m alembic upgrade head
       - name: Test migrated character and rehearsal functionality
-        run: python -m pytest -q tests/mvp/test_creator.py tests/mvp/test_rehearsal.py tests/mvp/test_rehearsal_format.py tests/mvp/test_rehearsal_attribution.py tests/mvp/test_rehearsal_quality.py tests/mvp/test_checkpoint_recovery.py tests/mvp/test_migrations.py tests/mvp/test_providers.py tests/mvp/test_marketplace.py tests/mvp/test_marketplace_scene.py tests/mvp/test_scene_access.py tests/mvp/test_marketplace_live_smoke.py
+        run: python -m pytest -q tests/mvp/test_creator.py tests/mvp/test_rehearsal.py tests/mvp/test_rehearsal_format.py tests/mvp/test_rehearsal_attribution.py tests/mvp/test_rehearsal_quality.py tests/mvp/test_rehearsal_director.py tests/mvp/test_checkpoint_recovery.py tests/mvp/test_migrations.py tests/mvp/test_providers.py tests/mvp/test_marketplace.py tests/mvp/test_marketplace_scene.py tests/mvp/test_scene_access.py tests/mvp/test_marketplace_live_smoke.py
       - name: Offline reviewer prompt evaluation harness tests
         run: python -m pytest -q tests/mvp/test_reviewer_prompt_ab.py
       - name: Independent Devnet fallback offline tests

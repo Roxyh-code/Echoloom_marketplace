@@ -15,6 +15,47 @@
   </p>
 </div>
 
+## Engineering overview
+
+Echoloom is a local hackathon prototype for **directing two-character stories**, not just chatting with a single character. Its core engineering problem is preserving character identity, story continuity and user control while making nondeterministic model output fit a stateful application.
+
+- **Try it:** [Quick start](#quick-start), including a prepared scene that does not require model credentials.
+- **Understand it:** [Architecture](#architecture) and the [implementation guide](docs/ARCHITECTURE.md).
+- **Inspect the AI experiments:** [Evaluation design, actual run results and limitations](docs/AI_EVALUATION.md).
+
+### Project evolution and contribution history
+
+This repository builds on [Echoloom V2](https://github.com/Roxyh-code/Echoloom_V2), whose existing character studio and two-actor rehearsal workflow were extracted for Dev3pack 2026. The marketplace added public listing revisions, safe casting, server-enforced allowances, creator monetization and settlement integration. The Solana program source came from a teammate's workspace; the integration work is distinct from authorship of that contract. See [source provenance and migration boundaries](docs/MIGRATION.md) and the [implementation guide](docs/ARCHITECTURE.md).
+
+Selected development work recorded in pull requests opened by [Roxyh-code](https://github.com/Roxyh-code):
+
+| Workstream | Representative change history |
+| --- | --- |
+| Payment integration and recovery safeguards | [#52](https://github.com/Roxyh-code/Echoloom_marketplace/pull/52) |
+| Voice selection and reader playback | [#59](https://github.com/Roxyh-code/Echoloom_marketplace/pull/59), [#63](https://github.com/Roxyh-code/Echoloom_marketplace/pull/63) |
+| Background character research and nonblocking creation | [#65](https://github.com/Roxyh-code/Echoloom_marketplace/pull/65), [#67](https://github.com/Roxyh-code/Echoloom_marketplace/pull/67) |
+| Consistency-reviewer evaluation and experimental narrative director | [#84](https://github.com/Roxyh-code/Echoloom_marketplace/pull/84), [#85](https://github.com/Roxyh-code/Echoloom_marketplace/pull/85)–[#90](https://github.com/Roxyh-code/Echoloom_marketplace/pull/90) |
+
+PR history is a trace of proposed and integrated changes, not a claim that one person independently authored every line. See the [contributors and commit history](https://github.com/Roxyh-code/Echoloom_marketplace/commits/main/) for the development record.
+
+### Selected engineering decisions
+
+| Decision | Why / trade-off | Start reading |
+| --- | --- | --- |
+| Explicit stateful generation workflow | Separate context, generation, validation and optional review/repair; checkpoint recovery adds complexity compared with a single LLM call. | [Graph](src/echoloom/rehearsal_graph.py), [domain](src/echoloom/rehearsal_domain.py) |
+| Branch-local history and pinned cast snapshots | Preserve prior story versions and public character revisions; avoid importing private profiles or unrelated branch history. | [Domain](src/echoloom/rehearsal_domain.py), [casting](src/echoloom/scene_casting.py) |
+| Validate AI output before persistence | Enforce structured fields and actor IDs in code; optional evidence-checking review and one bounded repair address some semantic errors but are not guarantees. | [Quality tests](tests/mvp/test_rehearsal_quality.py), [schema](src/echoloom/rehearsal_schema.py) |
+| Separate application authorization from settlement | Backend verifies access and payment evidence; pin payout terms and verify receipts rather than trusting client flags. | [Scene access](src/echoloom/scene_access.py), [payment verification](src/echoloom/payments/verification.py) |
+| Evaluate optional AI components before enabling them | Compare controlled configurations against quality, coverage, latency and token usage; leave experimental features off when evidence is insufficient. | [Evaluation summary](docs/AI_EVALUATION.md), [CI](.github/workflows/ci.yml) |
+
+### AI evaluation at a glance
+
+The experiments distinguish deterministic integration tests from live-model quality evaluation. In the [full reviewer comparison](https://github.com/Roxyh-code/Echoloom_marketplace/actions/runs/47472492112), 50 synthetic cases per variant produced binary detection F1 of **0.960 / 0.923 / 0.923** for the baseline, error-only examples and balanced examples. Balanced examples improved target recall from **0.72 to 0.92**, but increased false-positive rate from **0.04 to 0.12**; neither alternative met the proposed promotion criteria.
+
+In the [targeted director pilot](https://github.com/Roxyh-code/Echoloom_marketplace/actions/runs/47479566304), all six first intervention decisions matched authored expectations, but matched progression did not improve and mean turn latency increased by approximately **55%**. Subsequent evaluator calibration matched all four expected dimensions on only **7/16** reference controls; later JSON request failures prevented valid ratings. These are development experiments, not independent human-validated benchmarks. The reviewer and director remain disabled by default.
+
+[Full experimental methodology, numerical results, failure analysis and next steps](docs/AI_EVALUATION.md).
+
 <!-- product-gallery:start -->
 ## Product gallery
 

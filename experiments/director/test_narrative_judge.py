@@ -49,3 +49,48 @@ def test_calibration_label_not_in_prompt_payload():
             "expected": {"progression": [0, 1]}}
     assert "expected" not in str(indexed_payload(calibration_story(case, 1)))
     assert "SECRET" not in str(indexed_payload(calibration_story(case, 1)))
+
+
+
+def test_judge_prompt_explicitly_requests_json():
+    from narrative_judge import judge_messages
+    messages = judge_messages(story())
+    assert "return one valid JSON object" in messages[0]["content"]
+    assert "JSON schema" in messages[0]["content"]
+
+
+def test_json_mode_preflight_and_api_failure_stops_requests():
+    import httpx
+    import pytest
+    from types import SimpleNamespace
+    from openai import BadRequestError
+    from echoloom.config import Settings
+    from echoloom.providers import ProviderError
+    from narrative_judge import judge_messages
+    from runner import Meter
+
+    meter = Meter(Settings(), mock=True)
+    with pytest.raises(ProviderError):
+        meter.request([{"role": "system", "content": "Return an object."}],
+                      StoryRating, "judge")
+    assert meter.fatal_request_error == {"error": "MissingJSONInstruction"}
+    assert meter.calls == []
+
+    meter = Meter(Settings(), mock=True)
+    meter.mock = False
+    attempts = []
+
+    def reject(**kwargs):
+        attempts.append(kwargs)
+        req = httpx.Request("POST", "https://example.invalid")
+        response = httpx.Response(400, request=req)
+        raise BadRequestError("sensitive body must not be logged", response=response,
+                              body={"code": "invalid_value", "param": "messages"})
+
+    meter.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=reject)))
+    for _ in range(2):
+        with pytest.raises(ProviderError):
+            meter.request(judge_messages(story()), StoryRating, "judge")
+    assert len(attempts) == len(meter.calls) == 1
+    assert meter.fatal_request_error["http_status"] == 400
+    assert "sensitive body" not in str(meter.calls)
